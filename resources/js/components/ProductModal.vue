@@ -107,19 +107,19 @@
               <option v-for="tax in taxes" :key="tax.id" :value="tax.id">{{ tax.name }} ({{ tax.rate }}%)</option>
             </select>
           </div>
-          <div v-if="showExtendedFields">
-            <label class="form-label">Purchase Price (LKR) *</label>
-            <input v-model="form.purchase_price" type="number" step="0.01" min="0" :required="!isFood && !product" class="form-input" />
+          <div v-if="!isFood">
+            <label class="form-label">Purchase Price (LKR)</label>
+            <input v-model="form.purchase_price" type="number" step="0.01" min="0" class="form-input" />
           </div>
           <div>
             <label class="form-label">Selling Price (LKR) *</label>
             <input v-model="form.selling_price" type="number" step="0.01" min="0" required class="form-input" />
           </div>
-          <div>
+          <div v-if="!isFood">
             <label class="form-label">Stock Quantity *</label>
-            <input v-model="form.stock_quantity" type="number" step="0.001" min="0" required class="form-input" />
+            <input v-model="form.stock_quantity" type="number" step="0.001" min="0" :required="!isFood" class="form-input" />
           </div>
-          <div>
+          <div v-if="!isFood">
             <label class="form-label">Min Stock Level</label>
             <input v-model="form.min_stock_level" type="number" min="0" class="form-input" />
           </div>

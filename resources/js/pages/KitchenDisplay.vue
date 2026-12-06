@@ -62,6 +62,10 @@
                 <span v-if="kot.priority" class="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black">🔥 RUSH</span>
               </div>
               <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                <span v-if="kot.sale?.order_type === 'dine_in'"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-gray-900 uppercase tracking-wide">🍽 Dine In</span>
+                <span v-else-if="kot.sale?.order_type === 'takeaway'"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-400 text-white uppercase tracking-wide">🥡 Take Away</span>
                 <span v-if="kot.sale?.table_number" class="text-xs text-white/80">Table {{ kot.sale.table_number }}</span>
                 <span class="text-xs text-white/60 capitalize">{{ kot.station }}</span>
                 <span class="text-[10px] text-white/50">{{ timeAgo(kot.created_at) }}</span>

@@ -82,19 +82,30 @@ export function useIngredients() {
     } finally { stock.saving = false }
   }
 
-  async function remove(item) {
-    if (!confirm(`Delete ingredient "${item.name}"?`)) return
+  const confirmDelete = reactive({ show: false, item: null, deleting: false, error: '' })
+
+  function remove(item) {
+    confirmDelete.item = item
+    confirmDelete.error = ''
+    confirmDelete.show = true
+  }
+
+  async function doDelete() {
+    confirmDelete.deleting = true
+    confirmDelete.error = ''
     try {
-      await axios.delete(`/api/ingredients/${item.id}`)
+      await axios.delete(`/api/ingredients/${confirmDelete.item.id}`)
+      confirmDelete.show = false
+      confirmDelete.item = null
       await load()
     } catch (e) {
-      error.value = errorMessage(e)
-    }
+      confirmDelete.error = errorMessage(e)
+    } finally { confirmDelete.deleting = false }
   }
 
   onMounted(load)
 
-  return { items, loading, error, search, onlyLow, filtered, lowCount, form, stock, load, openForm, saveForm, openStock, saveStock, remove }
+  return { items, loading, error, search, onlyLow, filtered, lowCount, form, stock, confirmDelete, load, openForm, saveForm, openStock, saveStock, remove, doDelete }
 }
 
 // ── Recipes: which ingredients a dish uses per serving ──────────────────
@@ -174,7 +185,7 @@ export function useRecipes() {
 
 // ── Usage report: bought / used / wasted over a date range ──────────────
 export function useUsage() {
-  const iso = d => d.toISOString().slice(0, 10)
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
   const today = new Date()
   const weekAgo = new Date(Date.now() - 6 * 86400000)
 

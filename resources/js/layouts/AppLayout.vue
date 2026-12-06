@@ -1,76 +1,95 @@
 <template>
   <div class="flex h-screen overflow-hidden" style="background:#f1f5f9">
     <!-- Sidebar -->
-    <aside :class="sidebarHidden ? 'w-0 overflow-hidden' : collapsed ? 'w-16' : 'w-[232px]'" class="bg-gray-900 text-white flex flex-col shrink-0 transition-all duration-200">
-      <!-- Logo -->
-      <div class="flex items-center gap-3 px-3 py-5 border-b border-gray-800 min-h-[72px]">
-        <img v-if="restaurant.logo_url" :src="restaurant.logo_url" alt="Restaurant logo" class="w-10 h-10 rounded-lg object-cover border border-gray-700 shrink-0" />
-        <span v-else class="text-2xl shrink-0">🍻</span>
-        <div v-if="!collapsed" class="overflow-hidden">
-          <p class="font-bold text-gold-400 text-base leading-tight truncate">{{ restaurant.name }}</p>
-          <p class="text-sm text-gray-400">POS & Inventory System</p>
+    <aside
+      :class="sidebarHidden ? 'w-0 overflow-hidden' : collapsed ? 'w-16' : 'w-[232px]'"
+      class="shrink-0 relative z-20 transition-all duration-200"
+      @mouseenter="sidebarHovered = true"
+      @mouseleave="sidebarHovered = false">
+
+      <!-- Inner panel: inline when expanded, absolute overlay when collapsed+hovered -->
+      <div class="bg-gray-900 text-white flex flex-col h-full transition-all duration-200"
+        :class="collapsed && sidebarHovered
+          ? 'absolute top-0 left-0 w-[232px] shadow-2xl z-50'
+          : 'w-full'">
+
+        <!-- Logo -->
+        <div class="flex items-center gap-3 px-3 py-5 border-b border-gray-800 min-h-[72px]">
+          <img v-if="restaurant.logo_url" :src="restaurant.logo_url" alt="Restaurant logo" class="w-10 h-10 rounded-lg object-cover border border-gray-700 shrink-0" />
+          <span v-else class="text-2xl shrink-0">🍻</span>
+          <div v-if="isExpanded" class="overflow-hidden">
+            <p class="font-bold text-gold-400 text-base leading-tight truncate">{{ restaurant.name }}</p>
+            <p class="text-sm text-gray-400">POS & Inventory System</p>
+          </div>
         </div>
-      </div>
 
-      <!-- Nav -->
-      <nav class="flex-1 py-4 overflow-y-auto overflow-x-hidden" style="scrollbar-width:thin; scrollbar-color:#f59e0b #1f2937">
-        <div v-if="!collapsed" class="px-4 mb-2 text-sm font-semibold text-gray-500 uppercase tracking-wider">Main</div>
-        <router-link v-for="item in navItems" :key="item.to" :to="item.to"
-          :title="collapsed ? item.label : ''"
-          :class="[
-            'flex items-center py-2.5 mx-2 rounded-lg text-base transition-colors',
-            collapsed ? 'justify-center px-0' : 'gap-3 px-4',
-            isNavActive(item.to) ? 'text-white shadow-md' : 'text-gray-300 hover:bg-gray-800 hover:text-white'
-          ]"
-          :style="isNavActive(item.to) ? 'background: linear-gradient(135deg,#f59e0b,#ea580c)' : ''">
-          <component :is="item.icon" class="w-5 h-5 shrink-0 opacity-90" />
-          <span v-if="!collapsed">{{ item.label }}</span>
-        </router-link>
+        <!-- New Bill button -->
+        <div class="px-2 py-3 border-b border-gray-800">
+          <router-link to="/sales/new"
+            class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl font-bold text-sm text-white transition-all hover:brightness-110 active:scale-95"
+            style="background: linear-gradient(135deg, #a855f7, #7c3aed); box-shadow: 0 4px 14px rgba(168,85,247,0.4)">
+            <PlusCircleIcon class="w-5 h-5 shrink-0" />
+            <span v-if="isExpanded">New Bill</span>
+          </router-link>
+        </div>
 
-        <!-- Hotel section -->
-        <template v-if="hotelNavItems.length > 0">
-          <div v-if="!collapsed" class="px-4 mt-4 mb-2 text-sm font-semibold text-gray-500 uppercase tracking-wider">Hotel</div>
-          <div v-else class="my-3 mx-3 border-t border-gray-700"></div>
-          <router-link v-for="item in hotelNavItems" :key="item.to" :to="item.to"
-            :title="collapsed ? item.label : ''"
+        <!-- Nav -->
+        <nav class="flex-1 py-4 overflow-y-auto overflow-x-hidden" style="scrollbar-width:thin; scrollbar-color:#f59e0b #1f2937">
+          <div v-if="isExpanded" class="px-4 mb-2 text-sm font-semibold text-gray-500 uppercase tracking-wider">Main</div>
+          <router-link v-for="item in navItems" :key="item.to" :to="item.to"
             :class="[
               'flex items-center py-2.5 mx-2 rounded-lg text-base transition-colors',
-              collapsed ? 'justify-center px-0' : 'gap-3 px-4',
+              !isExpanded ? 'justify-center px-0' : 'gap-3 px-4',
               isNavActive(item.to) ? 'text-white shadow-md' : 'text-gray-300 hover:bg-gray-800 hover:text-white'
             ]"
             :style="isNavActive(item.to) ? 'background: linear-gradient(135deg,#f59e0b,#ea580c)' : ''">
             <component :is="item.icon" class="w-5 h-5 shrink-0 opacity-90" />
-            <span v-if="!collapsed">{{ item.label }}</span>
+            <span v-if="isExpanded">{{ item.label }}</span>
           </router-link>
-        </template>
 
-        <!-- Admin / feature section -->
-        <template v-if="adminNavItems.length > 0">
-          <div v-if="!collapsed" class="px-4 mt-4 mb-2 text-sm font-semibold text-gray-500 uppercase tracking-wider">Admin</div>
-          <div v-else class="my-3 mx-3 border-t border-gray-700"></div>
-          <router-link v-for="item in adminNavItems" :key="item.to" :to="item.to"
-            :title="collapsed ? item.label : ''"
-            :class="[
-              'flex items-center py-2.5 mx-2 rounded-lg text-base transition-colors',
-              collapsed ? 'justify-center px-0' : 'gap-3 px-4',
-              isNavActive(item.to) ? 'text-white shadow-md' : 'text-gray-300 hover:bg-gray-800 hover:text-white'
-            ]"
-            :style="isNavActive(item.to) ? 'background: linear-gradient(135deg,#f59e0b,#ea580c)' : ''">
-            <component :is="item.icon" class="w-5 h-5 shrink-0 opacity-90" />
-            <span v-if="!collapsed">{{ item.label }}</span>
-          </router-link>
-        </template>
-      </nav>
+          <!-- Hotel section -->
+          <template v-if="hotelNavItems.length > 0">
+            <div v-if="isExpanded" class="px-4 mt-4 mb-2 text-sm font-semibold text-gray-500 uppercase tracking-wider">Hotel</div>
+            <div v-else class="my-3 mx-3 border-t border-gray-700"></div>
+            <router-link v-for="item in hotelNavItems" :key="item.to" :to="item.to"
+              :class="[
+                'flex items-center py-2.5 mx-2 rounded-lg text-base transition-colors',
+                !isExpanded ? 'justify-center px-0' : 'gap-3 px-4',
+                isNavActive(item.to) ? 'text-white shadow-md' : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+              ]"
+              :style="isNavActive(item.to) ? 'background: linear-gradient(135deg,#f59e0b,#ea580c)' : ''">
+              <component :is="item.icon" class="w-5 h-5 shrink-0 opacity-90" />
+              <span v-if="isExpanded">{{ item.label }}</span>
+            </router-link>
+          </template>
 
-      <!-- Collapse toggle only -->
-      <div class="px-2 py-3 border-t border-gray-800">
-        <button @click="toggleCollapse"
-          :title="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
-          class="w-full flex items-center justify-center gap-2 py-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700 transition-colors text-sm">
-          <ChevronDoubleLeftIcon v-if="!collapsed" class="w-4 h-4" />
-          <ChevronDoubleRightIcon v-else class="w-4 h-4" />
-          <span v-if="!collapsed">Collapse</span>
-        </button>
+          <!-- Admin / feature section -->
+          <template v-if="adminNavItems.length > 0">
+            <div v-if="isExpanded" class="px-4 mt-4 mb-2 text-sm font-semibold text-gray-500 uppercase tracking-wider">Admin</div>
+            <div v-else class="my-3 mx-3 border-t border-gray-700"></div>
+            <router-link v-for="item in adminNavItems" :key="item.to" :to="item.to"
+              :class="[
+                'flex items-center py-2.5 mx-2 rounded-lg text-base transition-colors',
+                !isExpanded ? 'justify-center px-0' : 'gap-3 px-4',
+                isNavActive(item.to) ? 'text-white shadow-md' : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+              ]"
+              :style="isNavActive(item.to) ? 'background: linear-gradient(135deg,#f59e0b,#ea580c)' : ''">
+              <component :is="item.icon" class="w-5 h-5 shrink-0 opacity-90" />
+              <span v-if="isExpanded">{{ item.label }}</span>
+            </router-link>
+          </template>
+        </nav>
+
+        <!-- Collapse toggle -->
+        <div class="px-2 py-3 border-t border-gray-800">
+          <button @click="toggleCollapse"
+            :title="collapsed ? 'Expand sidebar' : 'Collapse sidebar (hover to peek)'"
+            class="w-full flex items-center justify-center gap-2 py-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700 transition-colors text-sm">
+            <ChevronDoubleLeftIcon v-if="isExpanded" class="w-4 h-4" />
+            <ChevronDoubleRightIcon v-else class="w-4 h-4" />
+            <span v-if="isExpanded">Collapse</span>
+          </button>
+        </div>
       </div>
     </aside>
 
@@ -183,7 +202,7 @@ import {
   UserGroupIcon, ClipboardDocumentCheckIcon,
   ClipboardDocumentListIcon, CurrencyDollarIcon, FireIcon,
   TableCellsIcon, ChartBarIcon, Cog6ToothIcon, BanknotesIcon,
-  ChevronDoubleLeftIcon, ChevronDoubleRightIcon,
+  ChevronDoubleLeftIcon, ChevronDoubleRightIcon, PlusCircleIcon,
   ArrowsPointingOutIcon, ArrowsPointingInIcon, ArrowPathIcon,
   BuildingOfficeIcon, CalendarDaysIcon,
   ClockIcon, DocumentChartBarIcon, CalendarIcon,
@@ -209,6 +228,8 @@ const restaurant = ref({ name: 'Liquor Shop + Bar', logo_url: '', address: '', e
 
 const collapsed = ref(localStorage.getItem('sidebar_collapsed') === 'true')
 const sidebarHidden = ref(false)
+const sidebarHovered = ref(false)
+const isExpanded = computed(() => !collapsed.value || sidebarHovered.value)
 
 const showMaintenanceAlert = new Date() <= new Date('2026-07-22')
 
@@ -252,7 +273,7 @@ const allNavItems = [
   { to: '/kitchen',          label: 'Kitchen Display', icon: FireIcon,                    feature: 'kitchen_orders' },
   { to: '/kitchen-stock',    label: 'Kitchen Stock',   icon: BeakerIcon,                  feature: 'ingredients' },
   { to: '/suppliers',        label: 'Suppliers',       icon: TruckIcon,                   feature: 'suppliers' },
-  { to: '/sales',            label: 'POS Billing',     icon: ShoppingCartIcon,            feature: 'pos_billing' },
+  { to: '/sales',            label: 'Invoices',     icon: ShoppingCartIcon,            feature: 'pos_billing' },
   { to: '/open-bottles',     label: 'Open Bottles',    icon: BeakerIcon,                  feature: 'open_bottles' },
   { to: '/my-shift-summary', label: 'My Shift',        icon: ClockIcon,                   feature: 'my_shift' },
   { to: '/reports',          label: 'Reports',         icon: PresentationChartLineIcon,   feature: 'reports' },
@@ -315,7 +336,7 @@ const pageTitles = {
   kitchen:       'Kitchen Display',
   'kitchen-stock': 'Kitchen Stock — Ingredients & Recipes',
   suppliers:     'Suppliers',
-  sales:         'POS Billing',
+  sales:         'Invoices',
   'sales.new':   'New Bill',
   'sales.edit':  'Edit Draft Bill',
   'sales.receipt': 'Bill Receipt',

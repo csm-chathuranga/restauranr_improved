@@ -46,7 +46,7 @@
               </span>
             </td>
             <td class="table-td text-right text-gray-500">{{ fmt(i.min_stock_level) }} {{ i.unit }}</td>
-            <td class="table-td text-right text-gray-500">LKR {{ money(i.purchase_price) }}</td>
+            <td class="table-td text-right text-gray-500">LKR {{ money(i.purchase_price) }} <span class="text-xs text-gray-400">/ {{ i.unit }}</span></td>
             <td class="table-td text-center text-gray-500">{{ i.used_in }} recipe{{ i.used_in === 1 ? '' : 's' }}</td>
             <td class="table-td text-right whitespace-nowrap">
               <button type="button" @click="openStock(i, 'add')"
@@ -64,7 +64,7 @@
     </div>
 
     <!-- Add / edit ingredient -->
-    <div v-if="form.show" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="form.show = false">
+    <div v-if="form.show" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <form @submit.prevent="saveForm" class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden">
         <div class="flex items-center justify-between px-5 py-4 border-b">
           <h3 class="font-semibold">{{ form.id ? 'Edit Ingredient' : 'Add Ingredient' }}</h3>
@@ -93,8 +93,8 @@
             <label class="form-label">Cost per {{ form.unit }} (LKR)</label>
             <input v-model.number="form.purchase_price" type="number" min="0" step="0.01" class="form-input" />
           </div>
-          <p class="col-span-2 text-xs text-gray-400">
-            Tip: use a small unit (g, ml) when recipes need small amounts, e.g. 150 g of flour per kottu.
+          <p class="col-span-2 text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            💡 Always use the <strong>smallest unit you need in recipes</strong>. For rice bought in kg, choose <strong>g</strong> and enter stock in grams (e.g. 10 kg → 10,000 g). Recipe quantities and stock deductions will then match exactly.
           </p>
           <p v-if="form.error" class="col-span-2 text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{{ form.error }}</p>
         </div>
@@ -106,7 +106,7 @@
     </div>
 
     <!-- Receive stock / physical count -->
-    <div v-if="stock.show" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="stock.show = false">
+    <div v-if="stock.show" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <form @submit.prevent="saveStock" class="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden">
         <div class="px-5 py-4 border-b" :class="stock.mode === 'add' ? 'bg-green-500 text-white' : 'bg-blue-500 text-white'">
           <h3 class="font-semibold">{{ stock.mode === 'add' ? 'Receive stock' : 'Stock count' }} — {{ stock.item.name }}</h3>
@@ -131,6 +131,27 @@
       </form>
     </div>
   </div>
+
+  <!-- Delete confirmation modal -->
+  <div v-if="confirmDelete.show" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden">
+      <div class="flex items-center gap-3 px-5 py-4 border-b">
+        <ExclamationTriangleIcon class="w-5 h-5 text-red-500 shrink-0" />
+        <h3 class="font-semibold text-gray-800">Delete Ingredient</h3>
+      </div>
+      <div class="px-5 py-4">
+        <p class="text-sm text-gray-600">Are you sure you want to delete <strong>{{ confirmDelete.item?.name }}</strong>? This cannot be undone.</p>
+        <p v-if="confirmDelete.error" class="mt-3 text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{{ confirmDelete.error }}</p>
+      </div>
+      <div class="flex justify-end gap-3 px-5 py-4 border-t">
+        <button type="button" @click="confirmDelete.show = false" class="btn-secondary">Cancel</button>
+        <button type="button" @click="doDelete" :disabled="confirmDelete.deleting"
+          class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold disabled:opacity-60">
+          {{ confirmDelete.deleting ? 'Deleting…' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script setup>
@@ -138,7 +159,7 @@ import { ExclamationTriangleIcon, MagnifyingGlassIcon, PencilSquareIcon, PlusIco
 import { useIngredients, UNITS, fmt, money } from '@/composables/useKitchenStock'
 
 const {
-  loading, error, search, onlyLow, filtered, items, lowCount, form, stock,
-  openForm, saveForm, openStock, saveStock, remove,
+  loading, error, search, onlyLow, filtered, items, lowCount, form, stock, confirmDelete,
+  openForm, saveForm, openStock, saveStock, remove, doDelete,
 } = useIngredients()
 </script>

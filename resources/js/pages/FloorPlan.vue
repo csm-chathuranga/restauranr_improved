@@ -34,65 +34,93 @@
       </div>
       <div v-else-if="!filteredTables.length" class="flex flex-col items-center justify-center h-full text-gray-400 gap-3">
         <Squares2X2Icon class="w-14 h-14 opacity-20" />
-        <p class="text-sm">No tables to display. Add tables with floor plan positions from the Tables page.</p>
+        <p class="text-sm">No tables to display. Add tables from the Tables page.</p>
       </div>
       <template v-else>
-        <!-- Grid-based floor plan -->
-        <div
-          class="relative bg-white rounded-2xl border-2 border-gray-200 shadow-inner overflow-hidden"
-          :style="canvasStyle"
-        >
-          <!-- Grid lines (subtle) -->
-          <svg class="absolute inset-0 w-full h-full pointer-events-none" style="opacity:0.04">
-            <defs>
-              <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
-                <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#6b7280" stroke-width="1"/>
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#grid)" />
-          </svg>
-
-          <!-- Tables -->
+        <div class="relative" :style="canvasStyle">
+          <!-- Table furniture icons -->
           <div
             v-for="table in filteredTables"
             :key="table.id"
-            class="absolute flex flex-col items-center justify-center cursor-pointer select-none transition-transform hover:scale-105 hover:z-10"
+            class="absolute cursor-pointer select-none transition-transform hover:scale-105 hover:z-10"
             :style="tableStyle(table)"
             @click="selectTable(table)"
           >
-            <!-- Shape rendering -->
-            <div
-              class="flex flex-col items-center justify-center w-full h-full font-bold text-white text-sm shadow-md relative"
-              :class="[statusColorClass(table.status), table.shape === 'circle' ? 'rounded-full' : 'rounded-xl']"
-            >
-              <!-- Active sale indicator -->
-              <span v-if="table.active_sale" class="absolute -top-1.5 -right-1.5 w-4 h-4 bg-amber-400 rounded-full border-2 border-white text-[8px] flex items-center justify-center font-black text-amber-900">!</span>
+            <!-- Active sale badge -->
+            <span v-if="table.active_sale"
+              class="absolute -top-1 -right-1 z-10 w-5 h-5 bg-amber-400 rounded-full border-2 border-white text-[9px] flex items-center justify-center font-black text-amber-900">!</span>
 
-              <span class="text-xs font-black leading-tight">{{ table.table_number }}</span>
-              <span class="text-[10px] opacity-80">{{ table.capacity }}p</span>
+            <!-- SVG table icon: surface + chairs -->
+            <svg :width="tableStyle(table).width" :height="tableStyle(table).height"
+              :viewBox="'0 0 ' + svgW(table) + ' ' + svgH(table)"
+              xmlns="http://www.w3.org/2000/svg">
 
-              <!-- Active sale mini info -->
-              <div v-if="table.active_sale" class="absolute bottom-0.5 left-0 right-0 text-center leading-tight">
-                <span class="text-[8px] opacity-90">{{ lkr(table.active_sale.total) }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
+              <!-- Chair pill size constants: cw=chair width, ch=chair height, gap, pad -->
+              <g :fill="chairColor(table.status)">
+                <!-- Top chairs -->
+                <rect v-for="i in topChairs(table)" :key="'t'+i"
+                  :x="chairX(table, 'top', i, topChairs(table))"
+                  y="2"
+                  :width="cw" :height="ch"
+                  rx="4" />
+                <!-- Bottom chairs -->
+                <rect v-for="i in topChairs(table)" :key="'b'+i"
+                  :x="chairX(table, 'top', i, topChairs(table))"
+                  :y="svgH(table) - ch - 2"
+                  :width="cw" :height="ch"
+                  rx="4" />
+                <!-- Left chairs -->
+                <rect v-for="i in sideChairs(table)" :key="'l'+i"
+                  x="2"
+                  :y="chairY(table, i, sideChairs(table))"
+                  :width="ch" :height="cw"
+                  rx="4" />
+                <!-- Right chairs -->
+                <rect v-for="i in sideChairs(table)" :key="'r'+i"
+                  :x="svgW(table) - ch - 2"
+                  :y="chairY(table, i, sideChairs(table))"
+                  :width="ch" :height="cw"
+                  rx="4" />
+              </g>
 
-        <!-- Fallback: tables without positions shown as cards below -->
-        <div v-if="tablesWithoutPos.length" class="mt-6">
-          <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-2">Tables without floor positions</p>
-          <div class="flex flex-wrap gap-3">
-            <div
-              v-for="table in tablesWithoutPos"
-              :key="table.id"
-              @click="selectTable(table)"
-              class="cursor-pointer flex flex-col items-center justify-center w-20 h-20 rounded-xl font-bold text-white text-sm shadow-md transition-transform hover:scale-105"
-              :class="statusColorClass(table.status)"
-            >
-              <span class="text-xs font-black">{{ table.table_number }}</span>
-              <span class="text-[10px] opacity-80">{{ table.capacity }}p</span>
-            </div>
+              <!-- Table surface -->
+              <rect
+                :x="pad" :y="pad"
+                :width="svgW(table) - pad*2" :height="svgH(table) - pad*2"
+                :rx="table.shape === 'circle' ? (svgW(table) - pad*2)/2 : 10"
+                :fill="tableColor(table.status)"
+                filter="url(#shadow)"
+              />
+
+              <!-- Drop shadow filter -->
+              <defs>
+                <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.25"/>
+                </filter>
+              </defs>
+
+              <!-- Table number -->
+              <text
+                :x="svgW(table)/2" :y="svgH(table)/2 - 5"
+                text-anchor="middle" dominant-baseline="middle"
+                fill="white" font-weight="800" font-size="13" font-family="sans-serif">
+                {{ table.table_number }}
+              </text>
+              <!-- Capacity -->
+              <text
+                :x="svgW(table)/2" :y="svgH(table)/2 + 11"
+                text-anchor="middle" dominant-baseline="middle"
+                fill="rgba(255,255,255,0.75)" font-size="10" font-family="sans-serif">
+                {{ table.capacity }}p
+              </text>
+              <!-- Active sale amount -->
+              <text v-if="table.active_sale"
+                :x="svgW(table)/2" :y="svgH(table)/2 + 24"
+                text-anchor="middle" dominant-baseline="middle"
+                fill="rgba(255,255,255,0.65)" font-size="8" font-family="sans-serif">
+                {{ lkr(table.active_sale.total) }}
+              </text>
+            </svg>
           </div>
         </div>
       </template>
@@ -166,12 +194,17 @@ import { ref, computed, onMounted } from 'vue'
 import { ArrowPathIcon, Squares2X2Icon } from '@heroicons/vue/24/outline'
 import axios from 'axios'
 
-const floorData   = ref({})
-const loading     = ref(false)
-const selected    = ref(null)
+const floorData     = ref({})
+const loading       = ref(false)
+const selected      = ref(null)
 const activeSection = ref('All')
 
-const CELL = 60   // px per grid cell
+const CELL = 110  // px per grid cell
+
+// Chair geometry constants
+const cw  = 20   // chair width
+const ch  = 10   // chair depth
+const pad = ch + 6 // table surface inset from svg edge
 
 async function refresh() {
   loading.value = true
@@ -181,22 +214,23 @@ async function refresh() {
   } finally { loading.value = false }
 }
 
-const allTables = computed(() => {
-  return Object.values(floorData.value).flat()
-})
-
-const sections = computed(() => Object.keys(floorData.value).filter(Boolean))
+const allTables = computed(() => Object.values(floorData.value).flat())
+const sections  = computed(() => Object.keys(floorData.value).filter(Boolean))
 
 const filteredTables = computed(() => {
-  const all = allTables.value.filter(t => t.pos_x != null && t.pos_y != null)
-  if (activeSection.value === 'All') return all
-  return all.filter(t => t.section === activeSection.value)
-})
-
-const tablesWithoutPos = computed(() => {
-  const all = allTables.value.filter(t => t.pos_x == null || t.pos_y == null)
-  if (activeSection.value === 'All') return all
-  return all.filter(t => t.section === activeSection.value)
+  let all = activeSection.value === 'All'
+    ? allTables.value
+    : allTables.value.filter(t => t.section === activeSection.value)
+  // Auto-assign grid positions for tables without coordinates
+  let col = 0, row = 0
+  const COLS = 5
+  return all.map(t => {
+    if (t.pos_x != null && t.pos_y != null) return t
+    const placed = { ...t, pos_x: col, pos_y: row }
+    col++
+    if (col >= COLS) { col = 0; row += 2 }
+    return placed
+  })
 })
 
 const canvasStyle = computed(() => {
@@ -209,28 +243,42 @@ const canvasStyle = computed(() => {
 function tableStyle(table) {
   const x = (table.pos_x || 0) * CELL + 20
   const y = (table.pos_y || 0) * CELL + 20
-  const w = (table.width || 2) * CELL - 8
+  const w = (table.width  || 2) * CELL - 8
   const h = (table.height || 2) * CELL - 8
-  return {
-    left: x + 'px',
-    top: y + 'px',
-    width: w + 'px',
-    height: h + 'px',
-  }
+  return { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }
 }
 
-function statusColorClass(status) {
-  return {
-    available:   'bg-green-500 hover:bg-green-600',
-    occupied:    'bg-orange-500 hover:bg-orange-600',
-    reserved:    'bg-purple-500 hover:bg-purple-600',
-    maintenance: 'bg-gray-400 hover:bg-gray-500',
-  }[status] ?? 'bg-gray-400'
+// SVG dimensions from table style (numbers)
+function svgW(table) { return (table.width  || 2) * CELL - 8 }
+function svgH(table) { return (table.height || 2) * CELL - 8 }
+
+// How many chairs on top/bottom vs sides, based on capacity
+function topChairs(table)  { return Math.max(1, Math.round((table.capacity || 2) / 2.5)) }
+function sideChairs(table) { return Math.floor((table.capacity || 2) / 4) }
+
+// X position of chair i (1-based) in top/bottom row
+function chairX(table, _side, i, total) {
+  const surfW = svgW(table) - pad * 2
+  const spacing = surfW / (total + 1)
+  return pad + spacing * i - cw / 2
 }
 
-function selectTable(table) {
-  selected.value = table
+// Y position of chair i (1-based) in left/right column
+function chairY(table, i, total) {
+  const surfH = svgH(table) - pad * 2
+  const spacing = surfH / (total + 1)
+  return pad + spacing * i - cw / 2
 }
+
+function tableColor(status) {
+  return { available: '#22c55e', occupied: '#f97316', reserved: '#a855f7', maintenance: '#9ca3af' }[status] ?? '#9ca3af'
+}
+
+function chairColor(status) {
+  return { available: '#16a34a', occupied: '#c2410c', reserved: '#7e22ce', maintenance: '#6b7280' }[status] ?? '#6b7280'
+}
+
+function selectTable(table) { selected.value = table }
 
 function lkr(val) {
   return Number(val || 0).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })

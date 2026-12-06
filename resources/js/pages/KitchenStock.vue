@@ -1,10 +1,12 @@
 <template>
   <div class="space-y-5">
-    <div class="flex items-center gap-1 bg-gray-100 rounded-xl p-1 w-fit">
+    <div class="flex items-center gap-2 border-b border-gray-200">
       <button v-for="t in tabs" :key="t.key" type="button" @click="tab = t.key"
-        class="inline-flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-bold transition-all"
-        :class="tab === t.key ? 'bg-amber-500 text-white shadow-sm' : 'text-gray-500 hover:text-gray-800'">
-        <component :is="t.icon" class="w-4 h-4" /> {{ t.label }}
+        class="inline-flex items-center gap-2.5 px-6 py-3.5 text-base font-semibold transition-all border-b-2 -mb-px"
+        :class="tab === t.key
+          ? 'border-amber-500 text-amber-600 bg-amber-50'
+          : 'border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300'">
+        <component :is="t.icon" class="w-5 h-5" /> {{ t.label }}
       </button>
     </div>
 

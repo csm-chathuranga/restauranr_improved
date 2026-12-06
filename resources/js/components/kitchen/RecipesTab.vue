@@ -62,7 +62,7 @@
     </div>
 
     <!-- Recipe editor -->
-    <div v-if="editor.show" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="editor.show = false">
+    <div v-if="editor.show" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <form @submit.prevent="saveEditor" class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
         <div class="px-5 py-4 bg-amber-500 text-white">
           <h3 class="font-semibold">Recipe — {{ editor.dish.name }}</h3>
@@ -71,19 +71,40 @@
 
         <div class="p-5 space-y-2 overflow-y-auto">
           <div v-for="(l, idx) in editor.lines" :key="idx" class="flex items-center gap-2">
-            <select v-model="l.ingredient_id" required class="form-input flex-1">
-              <option value="" disabled>Select ingredient…</option>
-              <option v-if="l.ingredient_id" :value="l.ingredient_id">{{ ingredientById(l.ingredient_id)?.name }}</option>
-              <option v-for="i in unusedIngredients" :key="i.id" :value="i.id">{{ i.name }}</option>
-            </select>
+            <!-- Searchable ingredient picker -->
+            <div class="relative flex-1">
+              <input
+                type="text"
+                class="form-input w-full"
+                :placeholder="ingredientById(l.ingredient_id)?.name || 'Search ingredient…'"
+                :value="lineSearches[idx]"
+                @input="lineSearches[idx] = $event.target.value; lineOpen[idx] = true"
+                @focus="e => { openDropdown(idx, e.target); lineOpen[idx] = true }"
+                @blur="setTimeout(() => { lineOpen[idx] = false }, 150)"
+                autocomplete="off"
+              />
+              <Teleport to="body">
+                <ul v-if="lineOpen[idx]"
+                  class="fixed z-[9999] bg-white border border-gray-200 rounded-lg shadow-xl max-h-48 overflow-y-auto text-sm"
+                  :style="dropdownStyle[idx]">
+                  <li v-for="i in filteredLineIngredients(idx)" :key="i.id"
+                    @mousedown.prevent="pickIngredient(idx, i)"
+                    class="px-3 py-2 hover:bg-amber-50 cursor-pointer flex justify-between gap-2">
+                    <span>{{ i.name }}</span>
+                    <span class="text-xs text-gray-400">{{ i.unit }}</span>
+                  </li>
+                  <li v-if="!filteredLineIngredients(idx).length" class="px-3 py-2 text-gray-400 italic">No match</li>
+                </ul>
+              </Teleport>
+            </div>
             <input v-model="l.quantity" required type="number" min="0.0001" step="any" placeholder="Qty" class="form-input w-24" />
             <span class="w-9 text-xs font-semibold text-gray-500">{{ ingredientById(l.ingredient_id)?.unit }}</span>
             <button type="button" @click="removeLine(idx)" title="Remove"
               class="p-1.5 rounded-lg bg-red-500 text-white hover:bg-red-600"><TrashIcon class="w-4 h-4" /></button>
           </div>
           <p v-if="!editor.lines.length" class="text-sm text-gray-400 text-center py-4">No ingredients added.</p>
-          <button type="button" @click="addLine()" :disabled="!unusedIngredients.length"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800 text-white text-xs font-bold hover:bg-gray-700 disabled:opacity-40">
+          <button type="button" @click="onAddLine()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800 text-white text-xs font-bold hover:bg-gray-700">
             <PlusIcon class="w-4 h-4" /> Add ingredient
           </button>
           <p v-if="editor.error" class="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{{ editor.error }}</p>
@@ -102,6 +123,7 @@
 </template>
 
 <script setup>
+import { ref, watch } from 'vue'
 import { MagnifyingGlassIcon, PencilSquareIcon, PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { useRecipes, fmt, money } from '@/composables/useKitchenStock'
 
@@ -109,4 +131,44 @@ const {
   ingredients, loading, error, search, filter, filtered, counts, editor,
   openEditor, ingredientById, unusedIngredients, addLine, removeLine, editorCost, saveEditor,
 } = useRecipes()
+
+// Per-line search state
+const lineSearches = ref([])
+const lineOpen = ref([])
+const dropdownStyle = ref([])
+
+watch(() => editor.lines.length, (len) => {
+  lineSearches.value = Array.from({ length: len }, (_, i) => lineSearches.value[i] ?? '')
+  lineOpen.value = Array.from({ length: len }, (_, i) => lineOpen.value[i] ?? false)
+  dropdownStyle.value = Array.from({ length: len }, (_, i) => dropdownStyle.value[i] ?? {})
+})
+
+function openDropdown(idx, inputEl) {
+  const rect = inputEl.getBoundingClientRect()
+  dropdownStyle.value[idx] = {
+    top: rect.bottom + 4 + 'px',
+    left: rect.left + 'px',
+    width: rect.width + 'px',
+  }
+}
+
+function filteredLineIngredients(idx) {
+  const q = (lineSearches.value[idx] || '').toLowerCase()
+  const currentId = editor.lines[idx]?.ingredient_id
+  // show all ingredients not used in other lines (except current line's own selection)
+  const usedIds = new Set(editor.lines.map((l, i) => i !== idx ? l.ingredient_id : null).filter(Boolean))
+  return ingredients.value.filter(i => !usedIds.has(i.id) && (!q || i.name.toLowerCase().includes(q)))
+}
+
+function pickIngredient(idx, ingredient) {
+  editor.lines[idx].ingredient_id = ingredient.id
+  lineSearches.value[idx] = ''
+  lineOpen.value[idx] = false
+}
+
+function onAddLine() {
+  addLine()
+  lineSearches.value.push('')
+  lineOpen.value.push(false)
+}
 </script>

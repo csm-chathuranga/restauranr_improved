@@ -249,7 +249,7 @@ async function submit() {
   loading.value = true
   try {
     await auth.login(form.email, form.password)
-    router.push('/')
+    router.push('/sales/new')
   } catch (e) {
     error.value = e.response?.data?.message ?? 'Login failed'
   } finally {
