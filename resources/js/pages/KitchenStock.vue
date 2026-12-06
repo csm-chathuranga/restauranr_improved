@@ -12,21 +12,24 @@
 
     <IngredientsTab v-if="tab === 'ingredients'" />
     <RecipesTab v-else-if="tab === 'recipes'" />
-    <UsageTab v-else />
+    <UsageTab v-else-if="tab === 'usage'" />
+    <PurchasesTab v-else-if="tab === 'purchases'" />
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import { BeakerIcon, ChartBarIcon, ClipboardDocumentListIcon } from '@heroicons/vue/24/outline'
+import { BeakerIcon, ChartBarIcon, ClipboardDocumentListIcon, ArchiveBoxIcon } from '@heroicons/vue/24/outline'
 import IngredientsTab from '@/components/kitchen/IngredientsTab.vue'
 import RecipesTab from '@/components/kitchen/RecipesTab.vue'
 import UsageTab from '@/components/kitchen/UsageTab.vue'
+import PurchasesTab from '@/components/kitchen/PurchasesTab.vue'
 
 const tabs = [
-  { key: 'ingredients', label: 'Ingredients', icon: BeakerIcon },
-  { key: 'recipes',     label: 'Recipes',     icon: ClipboardDocumentListIcon },
-  { key: 'usage',       label: 'Usage report', icon: ChartBarIcon },
+  { key: 'ingredients', label: 'Ingredients',  icon: BeakerIcon },
+  { key: 'recipes',     label: 'Recipes',       icon: ClipboardDocumentListIcon },
+  { key: 'usage',       label: 'Usage report',  icon: ChartBarIcon },
+  { key: 'purchases',   label: 'Purchases',     icon: ArchiveBoxIcon },
 ]
 const tab = ref('ingredients')
 </script>

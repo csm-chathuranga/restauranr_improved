@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuditLogController;
+use App\Http\Controllers\Api\IngredientPurchaseController;
 use App\Http\Controllers\Api\KitchenOrderController;
 use App\Http\Controllers\Api\RoleFeaturesController;
 use App\Http\Controllers\Api\AccountingController;
@@ -96,6 +97,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/recipes',                          [\App\Http\Controllers\Api\RecipeController::class, 'index']);
     Route::put('/recipes/{product}',                [\App\Http\Controllers\Api\RecipeController::class, 'update']);
     Route::get('/reports/ingredient-usage',         [\App\Http\Controllers\Api\IngredientReportController::class, 'usage']);
+    Route::apiResource('ingredient-purchases', IngredientPurchaseController::class)->only(['index', 'store', 'show']);
     Route::apiResource('suppliers',  SupplierController::class);
     Route::apiResource('products',   ProductController::class);
     Route::apiResource('customers',  CustomerController::class);
