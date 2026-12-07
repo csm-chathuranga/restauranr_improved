@@ -19,5 +19,5 @@
 return [
     'localhost' => 'rahula',
     'demo-res.lumac.cc' => 'restaurant_demo',
-    'chill-res.lumac.cc' => 'restaurant_chill',
+    'chill-res.lumac.cc' => 'restaurant_chill_v2',
 ];
