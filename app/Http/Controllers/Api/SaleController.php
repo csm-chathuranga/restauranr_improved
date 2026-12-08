@@ -58,6 +58,7 @@ class SaleController extends Controller
             })
             ->when($request->filled('customer_id'), fn($q) => $q->where('customer_id', $request->input('customer_id')))
             ->when($request->filled('status'), fn($q) => $q->where('status', $request->input('status')))
+            ->when($request->filled('order_type'), fn($q) => $q->where('order_type', $request->input('order_type')))
             ->when($request->filled('payment_status'), fn($q) => $q->where('payment_status', $request->input('payment_status')))
             ->when($request->filled('payment_method'), fn($q) => $q->where('payment_method', $request->input('payment_method')))
             ->when($request->filled('date_from'), fn($q) => $q->whereDate('sold_at', '>=', $request->input('date_from')))
@@ -79,6 +80,7 @@ class SaleController extends Controller
 
         $sales = (clone $base)
             ->with(['customer:id,name', 'user:id,name', 'payments:id,sale_id,payment_method,amount'])
+            ->withCount('items')
             ->latest('sold_at')
             ->paginate($request->integer('per_page', 20));
 
@@ -234,7 +236,7 @@ class SaleController extends Controller
             $invoiceNumber = $invPrefix . str_pad($invNext, 4, '0', STR_PAD_LEFT);
 
             // Auto sequence for takeaway / pickup
-            $orderType = $data['order_type'] ?? 'dine_in';
+            $orderType = $data['order_type'] ?? 'takeaway';
             $sequenceNumber = null;
             if (in_array($orderType, ['takeaway', 'pickup'], true)) {
                 $seqPrefix = strtoupper(substr($orderType, 0, 2)) . '-' . now()->format('Ymd') . '-';
@@ -537,6 +539,8 @@ class SaleController extends Controller
             'items.*.bottle_deposit_amount' => 'nullable|numeric|min:0',
             'items.*.serving_ml'       => 'nullable|numeric|min:0',
             'items.*.open_bottle_id'   => 'nullable|exists:open_bottles,id',
+            'items.*.kot_sent'         => 'nullable|boolean',
+            'items.*.note'             => 'nullable|string|max:500',
             'discount'                 => 'nullable|numeric|min:0',
             'tax'                      => 'nullable|numeric|min:0',
             'tax_rate'                 => 'nullable|numeric|min:0|max:100',
@@ -657,6 +661,8 @@ class SaleController extends Controller
                     'serving_ml'     => (float) ($i['item']['serving_ml'] ?? 0),
                     'open_bottle_id' => $i['item']['open_bottle_id'] ?? null,
                     'total'          => $i['lineTotal'],
+                    'kot_sent'       => (bool) ($i['item']['kot_sent'] ?? false),
+                    'note'           => $i['item']['note'] ?? null,
                 ]);
 
                 if ($isCompleting) {
@@ -754,6 +760,21 @@ class SaleController extends Controller
             RecipeStock::restoreForSale($sale, request()->user()->id, request()->user()->branch_id);
             AuditLog::record('sale_deleted', "Sale {$sale->invoice_number} deleted, stock restored", $sale,
                 ['invoice' => $sale->invoice_number, 'total' => $sale->total]);
+
+            // Free the table if this was a dine-in sale
+            if ($sale->table_number) {
+                $stillHeld = Sale::where('status', 'draft')
+                    ->where('branch_id', $sale->branch_id)
+                    ->where('table_number', $sale->table_number)
+                    ->where('id', '!=', $sale->id)
+                    ->exists();
+                if (!$stillHeld) {
+                    Table::where('branch_id', $sale->branch_id)
+                        ->where('table_number', $sale->table_number)
+                        ->update(['status' => 'available']);
+                }
+            }
+
             $sale->delete();
             DB::commit();
             return response()->json(['message' => 'Sale deleted and stock restored']);

@@ -168,7 +168,7 @@
           </div>
           <!-- RIGHT column -->
           <div style="padding-left:6px;">
-            <div style="display:flex; justify-content:space-between; gap:4px;"><span>Customer</span><span>{{ sale.customer?.name ?? 'Walk-in' }}</span></div>
+            <div style="display:flex; justify-content:space-between; gap:4px; align-items:flex-start;"><span style="flex-shrink:0;">Customer</span><span style="text-align:right; word-break:break-word;">{{ sale.customer?.name ?? 'Walk-in' }}</span></div>
             <div v-if="sale.customer?.phone" style="display:flex; justify-content:space-between; gap:4px;"><span>Phone</span><span>{{ sale.customer.phone }}</span></div>
             <div v-if="sale.order_type" style="display:flex; justify-content:space-between; gap:4px;"><span>Type</span>
               <strong>{{ sale.order_type === 'dine_in' ? 'Dine In' : sale.order_type === 'takeaway' ? 'Take Away' : sale.order_type.replace('_',' ') }}</strong>
@@ -191,7 +191,7 @@
             <!-- Line 1: number + name + total -->
             <div style="display:flex; align-items:baseline;">
               <span style="flex-shrink:0; color:#000; margin-right:2px;">{{ idx + 1 }}.</span>
-              <span style="flex:1; font-weight:700; word-break:break-word; padding-right:6px; font-size:10.5px;">{{ item.product?.name ?? 'Unknown' }}</span>
+              <span style="flex:1; font-weight:500; word-break:break-word; padding-right:6px; font-size:10.5px;">{{ item.product?.name ?? 'Unknown' }}</span>
               <span style="font-weight:800; white-space:nowrap;">{{ lkr(item.total) }}</span>
             </div>
             <!-- Line 2: qty x unit price (indented, smaller) -->

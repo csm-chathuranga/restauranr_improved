@@ -127,6 +127,29 @@
       </div>
     </div>
 
+    <!-- Active Dining Bills -->
+    <div v-if="!noShift && activeDining.length" class="space-y-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse inline-block"></span>
+        <h3 class="text-sm font-bold text-gray-700">Active Dining Tables <span class="text-gray-400 font-normal">({{ activeDining.length }})</span></h3>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+        <router-link
+          v-for="bill in activeDining" :key="bill.id"
+          :to="{ name: 'sales.new', query: { draft: bill.id } }"
+          class="rounded-xl border-2 border-orange-300 p-3 hover:border-orange-500 hover:shadow-md transition-all group"
+          style="background:linear-gradient(135deg,#fff7ed,#ffedd5)">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-bold text-orange-700 text-sm">{{ bill.table_number || 'No Table' }}</span>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-orange-200 text-orange-700">OPEN</span>
+          </div>
+          <div class="text-xs text-gray-500 font-mono mb-1">{{ bill.invoice_number }}</div>
+          <div class="text-base font-black text-orange-800">LKR {{ lkr(bill.total) }}</div>
+          <div class="text-[10px] text-gray-400 mt-1">{{ bill.items_count ?? 0 }} item{{ (bill.items_count ?? 0) !== 1 ? 's' : '' }} · {{ formatTime(bill.sold_at) }}</div>
+        </router-link>
+      </div>
+    </div>
+
     <!-- Table -->
     <div v-if="!noShift" class="card p-0 overflow-hidden">
       <div class="overflow-x-auto">
@@ -242,6 +265,7 @@ const newBillRoute = '/sales/new'
 const editDraftRoute = (id) => ({ name: 'sales.new', query: { draft: id } })
 
 const sales                = ref({ data: [] })
+const activeDining         = ref([])
 const summaryRaw           = ref({})
 const paymentBreakdown     = ref({})
 const activeShift          = ref(null)
@@ -291,21 +315,28 @@ function debouncedFetch() { clearTimeout(timer); timer = setTimeout(resetAndFetc
 async function fetchData() {
   loading.value = true
   try {
-    const { data } = await axios.get('/api/sales', {
-      params: {
-        page:           page.value,
-        search:         search.value,
-        date_from:      dateFrom.value,
-        date_to:        dateTo.value,
-        payment_status: statusFilter.value,
-        payment_method: paymentMethodFilter.value,
-      },
-    })
-    sales.value = data
-    summaryRaw.value = data.summary ?? {}
-    paymentBreakdown.value = data.payment_breakdown ?? {}
-    activeShift.value = data.active_shift ?? null
-    noShift.value = data.no_shift ?? false
+    const [mainRes, draftRes] = await Promise.all([
+      axios.get('/api/sales', {
+        params: {
+          page:           page.value,
+          search:         search.value,
+          date_from:      dateFrom.value,
+          date_to:        dateTo.value,
+          payment_status: statusFilter.value,
+          payment_method: paymentMethodFilter.value,
+        },
+      }),
+      axios.get('/api/sales', {
+        params: { status: 'draft', order_type: 'dine_in', per_page: 50 },
+      }),
+    ])
+    sales.value = mainRes.data
+    summaryRaw.value = mainRes.data.summary ?? {}
+    paymentBreakdown.value = mainRes.data.payment_breakdown ?? {}
+    activeShift.value = mainRes.data.active_shift ?? null
+    noShift.value = mainRes.data.no_shift ?? false
+    activeDining.value = (draftRes.data.data ?? [])
+      .filter(s => s.status === 'draft' && s.order_type === 'dine_in')
   } finally { loading.value = false }
 }
 

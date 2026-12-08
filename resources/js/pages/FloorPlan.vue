@@ -221,14 +221,27 @@ const filteredTables = computed(() => {
   let all = activeSection.value === 'All'
     ? allTables.value
     : allTables.value.filter(t => t.section === activeSection.value)
-  // Auto-assign grid positions for tables without coordinates
+
+  // Identify duplicate positions (tables stacked on same cell)
+  const posCount = {}
+  for (const t of all) {
+    const key = `${t.pos_x},${t.pos_y}`
+    posCount[key] = (posCount[key] || 0) + 1
+  }
+  const duplicateKeys = new Set(
+    Object.keys(posCount).filter(k => posCount[k] > 1 || k.includes('null'))
+  )
+
+  // Auto-assign a grid slot for unpositioned or stacked tables
   let col = 0, row = 0
-  const COLS = 5
+  const COLS = 10
   return all.map(t => {
-    if (t.pos_x != null && t.pos_y != null) return t
+    const key = `${t.pos_x},${t.pos_y}`
+    if (t.pos_x != null && t.pos_y != null && !duplicateKeys.has(key)) return t
+    const tw = t.width || 2
     const placed = { ...t, pos_x: col, pos_y: row }
-    col++
-    if (col >= COLS) { col = 0; row += 2 }
+    col += tw
+    if (col >= COLS) { col = 0; row += (t.height || 2) }
     return placed
   })
 })

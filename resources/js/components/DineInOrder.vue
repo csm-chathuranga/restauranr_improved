@@ -13,6 +13,10 @@
         <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-700 font-bold text-sm shrink-0">
           🍽️ {{ tableLabel }}
         </div>
+        <button @click="openTableSwitch" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 transition-colors shrink-0">
+          <ArrowsRightLeftIcon class="w-4 h-4" /> Switch Table
+        </button>
         <div class="relative flex-1 max-w-md">
           <MagnifyingGlassIcon class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input v-model="search" type="text" placeholder="Search menu…"
@@ -50,7 +54,8 @@
                 : 'border-gray-200 hover:border-amber-300 hover:shadow-md active:scale-95'"
           >
             <span v-if="qtyOf(p.id) > 0"
-              class="absolute top-2 right-2 z-10 min-w-[1.5rem] h-6 px-1.5 rounded-full bg-amber-500 text-white text-xs font-bold flex items-center justify-center shadow">
+              class="absolute top-2 right-2 z-10 min-w-[1.5rem] h-6 px-1.5 rounded-full text-white text-xs font-bold flex items-center justify-center shadow"
+              :class="kotStatusOf(p.id) === 'sent' ? 'bg-green-500' : kotStatusOf(p.id) === 'mixed' ? 'bg-orange-500' : 'bg-red-500'">
               {{ qtyOf(p.id) }}
             </span>
             <div class="w-full aspect-[16/10] bg-gray-100 overflow-hidden">
@@ -82,10 +87,16 @@
             <p class="text-xs font-semibold text-amber-600 uppercase tracking-wide">Dine-in order</p>
             <h3 class="text-lg font-black text-gray-900 leading-tight">{{ tableLabel }}</h3>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full"
-            :class="saleId ? 'bg-orange-100 text-orange-700' : 'bg-green-100 text-green-700'">
-            {{ saleId ? (invoiceNumber || 'Open order') : 'New order' }}
-          </span>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full"
+              :class="saleId ? 'bg-orange-100 text-orange-700' : 'bg-green-100 text-green-700'">
+              {{ saleId ? (invoiceNumber || 'Open order') : 'New order' }}
+            </span>
+            <button v-if="items.length || saleId" @click="showCancelConfirm = true" type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition-colors">
+              🗑 Cancel Bill
+            </button>
+          </div>
         </div>
 
         <div class="flex items-center gap-2 mt-3 flex-wrap">
@@ -130,20 +141,31 @@
             </button>
           </div>
           <div class="flex items-center justify-between mt-2">
-            <div class="flex items-center gap-1 bg-white rounded-lg border border-gray-200">
-              <button @click="changeQty(item, -1)" type="button" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-red-500">
-                <MinusIcon class="w-4 h-4" />
-              </button>
-              <span class="w-8 text-center text-sm font-bold text-gray-800">{{ item.quantity }}</span>
-              <button @click="changeQty(item, 1)" type="button" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-green-600">
-                <PlusIcon class="w-4 h-4" />
-              </button>
+            <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1 bg-white rounded-lg border border-gray-200">
+                <button @click="changeQty(item, -1)" type="button" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-red-500">
+                  <MinusIcon class="w-4 h-4" />
+                </button>
+                <span class="w-8 text-center text-sm font-bold text-gray-800">{{ item.quantity }}</span>
+                <button @click="changeQty(item, 1)" type="button" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-green-600">
+                  <PlusIcon class="w-4 h-4" />
+                </button>
+              </div>
+              <!-- KOT status badge -->
+              <span v-if="item.kot_sent"
+                class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700 border border-green-200">
+                ✓ Sent
+              </span>
+              <span v-else
+                class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-600 border border-orange-200">
+                ● New
+              </span>
             </div>
             <div class="flex items-center gap-2">
               <button @click="item.showNote = !item.showNote" type="button"
-                class="text-[11px] font-semibold px-2 py-1 rounded-md border transition-colors"
-                :class="item.note ? 'bg-amber-100 border-amber-300 text-amber-700' : 'border-gray-200 text-gray-400 hover:text-amber-600'">
-                📝 Note
+                class="text-xs font-semibold px-3 py-1.5 rounded-md border transition-colors"
+                :class="item.note ? 'bg-amber-500 border-amber-500 text-white' : 'bg-amber-50 border-amber-300 text-amber-600 hover:bg-amber-100'">
+                🍳 Extra Kitchen Note
               </button>
               <span class="text-sm font-bold text-gray-900 w-24 text-right">{{ lkr(lineTotal(item)) }}</span>
             </div>
@@ -167,20 +189,20 @@
 
       <!-- Totals + actions -->
       <div class="shrink-0 border-t-2 border-amber-200 bg-white px-4 py-3 space-y-2">
-        <div class="grid grid-cols-3 gap-2 text-[11px] text-gray-500 font-semibold">
-          <label class="flex flex-col gap-0.5">Service %
+        <div class="grid grid-cols-3 gap-2 text-xs text-gray-500 font-semibold">
+          <label class="flex flex-col gap-1">Service %
             <input v-model.number="servicePct" type="number" min="0" max="100" @wheel.prevent
-              class="px-2 py-1 rounded-md border border-gray-200 text-xs text-gray-800 focus:outline-none focus:border-amber-500" />
+              class="px-2 py-1.5 rounded-md border border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-amber-500" />
           </label>
-          <label class="flex flex-col gap-0.5">Tax
-            <select v-model="taxId" class="px-1 py-1 rounded-md border border-gray-200 text-xs text-gray-800 focus:outline-none focus:border-amber-500">
+          <label class="flex flex-col gap-1">Tax
+            <select v-model="taxId" class="px-2 py-1.5 rounded-md border border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-amber-500">
               <option value="">None</option>
               <option v-for="t in taxes" :key="t.id" :value="t.id">{{ t.name }} ({{ t.rate }}%)</option>
             </select>
           </label>
-          <label class="flex flex-col gap-0.5">Discount
+          <label class="flex flex-col gap-1">Discount
             <input v-model.number="discount" type="number" min="0" @wheel.prevent
-              class="px-2 py-1 rounded-md border border-gray-200 text-xs text-gray-800 focus:outline-none focus:border-amber-500" />
+              class="px-2 py-1.5 rounded-md border border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-amber-500" />
           </label>
         </div>
 
@@ -197,18 +219,31 @@
 
         <p v-if="error" class="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{{ error }}</p>
 
-        <div class="grid grid-cols-3 gap-2">
-          <button @click="holdOrder" :disabled="!items.length || saving" type="button"
-            class="py-3 rounded-xl border-2 border-amber-400 text-amber-700 font-bold text-sm hover:bg-amber-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-            {{ saving ? 'Saving…' : '💾 Hold' }}
+        <div class="space-y-2">
+          <!-- Send to Kitchen — primary action when there are new items -->
+          <button @click="sendToKitchen" :disabled="!newItemCount || sendingKot || saving" type="button"
+            class="w-full py-3.5 rounded-xl font-bold text-base shadow-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed relative overflow-hidden"
+            :class="newItemCount ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-gray-200 text-gray-400'">
+            <span v-if="sendingKot">Sending…</span>
+            <span v-else>
+              🍳 Send to Kitchen
+              <span v-if="newItemCount" class="ml-2 inline-flex items-center justify-center w-5 h-5 rounded-full bg-white text-red-600 text-xs font-black">{{ newItemCount }}</span>
+            </span>
           </button>
-          <button @click="printBill" :disabled="!items.length || saving" type="button"
-            class="py-3 rounded-xl border-2 border-blue-400 text-blue-700 font-bold text-sm hover:bg-blue-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-            🖨️ Print Bill
-          </button>
-          <button @click="openPayment" :disabled="!items.length || saving" type="button"
-            class="py-3 rounded-xl bg-amber-500 text-white font-bold text-sm hover:bg-amber-600 shadow-md shadow-amber-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-            💳 Pay
+
+          <div class="grid grid-cols-2 gap-2">
+            <button @click="holdOrder" :disabled="!items.length || saving || sendingKot" type="button"
+              class="py-2.5 rounded-xl bg-gray-700 hover:bg-gray-800 text-white font-bold text-sm shadow transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+              {{ saving ? 'Saving…' : '💾 Hold' }}
+            </button>
+            <button @click="printBill" :disabled="!items.length || saving || sendingKot" type="button"
+              class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+              🖨️ Print Bill
+            </button>
+          </div>
+          <button @click="openPayment" :disabled="!items.length || saving || sendingKot" type="button"
+            class="w-full py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base shadow-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            💳 Pay Now
           </button>
         </div>
       </div>
@@ -216,15 +251,15 @@
 
     <!-- ── Payment modal ── -->
     <div v-if="showPayment" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @click.self="showPayment = false">
-      <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+      <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl">
+        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between rounded-t-2xl">
           <div>
             <h3 class="text-base font-bold text-gray-900">Pay {{ tableLabel }}</h3>
             <p class="text-xs text-gray-400">Total LKR {{ lkr(total) }}</p>
           </div>
           <button @click="showPayment = false" type="button" class="w-8 h-8 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg text-xl leading-none">✕</button>
         </div>
-        <div class="p-5 space-y-4">
+        <div class="p-5 space-y-4 rounded-b-2xl overflow-visible">
           <div class="grid grid-cols-2 gap-2">
             <button v-for="m in ['cash', 'card']" :key="m" type="button" @click="selectMethod(m)"
               class="py-2.5 rounded-xl border-2 font-bold text-sm capitalize transition-all"
@@ -254,13 +289,33 @@
               class="w-full px-3 py-2.5 rounded-xl border-2 border-gray-200 text-sm focus:outline-none focus:border-amber-500" />
           </div>
 
-          <div>
+          <div class="relative" ref="customerDropdownRef">
             <label class="text-xs font-semibold text-gray-500">Customer (optional)</label>
-            <select v-model="customerId"
-              class="w-full mt-1 px-3 py-2 rounded-xl border-2 border-gray-200 text-sm focus:outline-none focus:border-amber-500">
-              <option value="">Walk-in customer</option>
-              <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
+            <div class="relative mt-1">
+              <input
+                v-model="customerSearch"
+                type="text"
+                :placeholder="selectedCustomerName || 'Walk-in customer'"
+                @focus="customerOpen = true"
+                @input="customerOpen = true"
+                class="w-full px-3 py-2 rounded-xl border-2 border-gray-200 text-sm focus:outline-none focus:border-amber-500 pr-8"
+              />
+              <button v-if="customerId" @click.prevent="clearCustomer" type="button"
+                class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">✕</button>
+            </div>
+            <div v-if="customerOpen && filteredCustomers.length"
+              class="absolute z-20 w-full mt-1 bg-white border-2 border-amber-300 rounded-xl shadow-xl max-h-48 overflow-y-auto">
+              <button type="button" @click="selectCustomer(null)"
+                class="w-full text-left px-3 py-2 text-sm text-gray-400 hover:bg-amber-50 border-b border-gray-100">
+                Walk-in customer
+              </button>
+              <button v-for="c in filteredCustomers" :key="c.id" type="button" @click="selectCustomer(c)"
+                class="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-amber-50"
+                :class="customerId == c.id ? 'bg-amber-50 font-bold text-amber-700' : ''">
+                {{ c.name }}
+                <span v-if="c.phone" class="text-xs text-gray-400 ml-1">{{ c.phone }}</span>
+              </button>
+            </div>
           </div>
 
           <p v-if="error" class="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{{ error }}</p>
@@ -273,12 +328,119 @@
       </div>
     </div>
   </div>
+
+  <!-- ── Cancel Bill Confirm ── -->
+  <Teleport to="body">
+    <div v-if="showCancelConfirm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+      <div class="bg-white rounded-2xl shadow-2xl w-80 p-6 mx-4">
+        <div class="flex flex-col items-center text-center gap-3">
+          <div class="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center text-2xl">🗑️</div>
+          <div>
+            <h3 class="text-base font-black text-gray-900">Cancel this bill?</h3>
+            <p class="text-sm text-gray-500 mt-1">
+              This will delete the order for <strong>{{ tableLabel }}</strong> and clear the table.
+              <span v-if="invoiceNumber" class="block mt-1 text-xs text-gray-400">{{ invoiceNumber }}</span>
+            </p>
+          </div>
+          <p class="text-xs text-red-500 font-semibold">This cannot be undone.</p>
+        </div>
+        <div class="flex gap-3 mt-5">
+          <button @click="showCancelConfirm = false" type="button"
+            class="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors">
+            Keep Order
+          </button>
+          <button @click="cancelBill" :disabled="cancelling" type="button"
+            class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white text-sm font-bold transition-colors">
+            {{ cancelling ? 'Cancelling…' : 'Yes, Cancel' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </Teleport>
+
+  <!-- ── Table Switch Modal ── -->
+  <Teleport to="body">
+    <div v-if="showTableSwitch" class="fixed inset-0 z-50 flex flex-col bg-white">
+      <!-- Header -->
+      <div class="flex items-center gap-3 px-4 py-2 bg-white border-b-2 border-amber-200 shrink-0 shadow-sm flex-wrap">
+        <button @click="showTableSwitch = false" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200">
+          <ArrowLeftIcon class="w-4 h-4" /> Cancel
+        </button>
+        <h2 class="text-sm font-black text-gray-800">Switch Table</h2>
+        <div class="flex gap-1.5 flex-wrap ml-2">
+          <button v-for="sec in ['All', ...switchSections]" :key="sec"
+            @click="activeSwitchSection = sec" type="button"
+            class="px-3 py-1 rounded-full text-xs font-semibold transition-colors"
+            :class="activeSwitchSection === sec ? 'bg-amber-500 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'">
+            {{ sec }}
+          </button>
+        </div>
+        <div class="ml-auto flex items-center gap-3 text-xs text-gray-500 flex-wrap">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-amber-400 inline-block"></span>Current</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-green-400 inline-block"></span>Available</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-orange-400 inline-block"></span>Occupied</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-purple-400 inline-block"></span>Reserved</span>
+        </div>
+      </div>
+      <div class="px-5 py-2 bg-amber-50 border-b border-amber-200 shrink-0 text-xs text-amber-700 font-semibold">
+        Currently on: <strong>{{ tableLabel }}</strong> — order will be held automatically before switching
+      </div>
+      <!-- Floor canvas -->
+      <div class="flex-1 overflow-auto p-4" style="background:#f1f5f9">
+        <div v-if="floorLoading" class="flex items-center justify-center h-full text-gray-400">
+          <ArrowPathIcon class="w-6 h-6 animate-spin mr-2" /> Loading floor plan…
+        </div>
+        <div v-else class="relative" :style="switchCanvas">
+          <div v-for="t in switchFiltered" :key="t.id"
+            class="absolute select-none transition-transform"
+            :class="isCurrent(t) ? 'cursor-not-allowed' : 'cursor-pointer hover:scale-105 hover:z-10'"
+            :style="tStyle(t)"
+            @click="switchToTable(t)">
+            <!-- Current table ring -->
+            <div v-if="isCurrent(t)"
+              class="absolute inset-0 rounded-xl ring-4 ring-amber-400 ring-offset-2 z-10 pointer-events-none" />
+            <svg :width="tStyle(t).width" :height="tStyle(t).height"
+              :viewBox="'0 0 '+svgW(t)+' '+svgH(t)" xmlns="http://www.w3.org/2000/svg">
+              <g :fill="isCurrent(t) ? '#d97706' : cColor(t.status)">
+                <rect v-for="i in topChairs(t)" :key="'t'+i" :x="chairX(t,'top',i,topChairs(t))" y="2" :width="cw" :height="ch" rx="4"/>
+                <rect v-for="i in topChairs(t)" :key="'b'+i" :x="chairX(t,'top',i,topChairs(t))" :y="svgH(t)-ch-2" :width="cw" :height="ch" rx="4"/>
+                <rect v-for="i in sideChairs(t)" :key="'l'+i" x="2" :y="chairY(t,i,sideChairs(t))" :width="ch" :height="cw" rx="4"/>
+                <rect v-for="i in sideChairs(t)" :key="'r'+i" :x="svgW(t)-ch-2" :y="chairY(t,i,sideChairs(t))" :width="ch" :height="cw" rx="4"/>
+              </g>
+              <rect :x="pad" :y="pad" :width="svgW(t)-pad*2" :height="svgH(t)-pad*2"
+                :rx="t.shape==='circle'?(svgW(t)-pad*2)/2:10"
+                :fill="isCurrent(t) ? '#f59e0b' : tColor(t.status)"
+                filter="url(#sw)"/>
+              <defs><filter id="sw" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.25"/></filter></defs>
+              <text :x="svgW(t)/2" :y="svgH(t)/2-5" text-anchor="middle" dominant-baseline="middle"
+                fill="white" font-weight="800" font-size="13" font-family="sans-serif">
+                {{ t.table_number ?? t.number }}
+              </text>
+              <text :x="svgW(t)/2" :y="svgH(t)/2+9" text-anchor="middle" dominant-baseline="middle"
+                fill="rgba(255,255,255,0.8)" font-size="10" font-family="sans-serif">
+                {{ isCurrent(t) ? '← HERE' : t.capacity+'p' }}
+              </text>
+              <text v-if="t.active_sale && !isCurrent(t)" :x="svgW(t)/2" :y="svgH(t)/2+22"
+                text-anchor="middle" dominant-baseline="middle"
+                fill="rgba(255,255,255,0.65)" font-size="8" font-family="sans-serif">
+                LKR {{ Number(t.active_sale.total||0).toLocaleString() }}
+              </text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </Teleport>
+
 </template>
 
 <script setup>
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import axios from 'axios'
 import {
   ArrowLeftIcon, ArrowPathIcon, ExclamationTriangleIcon, MagnifyingGlassIcon,
-  MinusIcon, PlusIcon, TrashIcon, UsersIcon,
+  MinusIcon, PlusIcon, TrashIcon, UsersIcon, ArrowsRightLeftIcon,
 } from '@heroicons/vue/24/outline'
 import { useDineInOrder } from '@/composables/useDineInOrder'
 
@@ -291,16 +453,145 @@ const props = defineProps({
   draftBills:      { type: Array, default: () => [] },
   loadingProducts: { type: Boolean, default: false },
 })
-const emit = defineEmits(['back', 'saved', 'printed', 'paid'])
+const emit = defineEmits(['back', 'saved', 'printed', 'paid', 'kot-sent', 'switch-table'])
 
 const {
-  items, saleId, invoiceNumber, loadingOrder, saving, error,
+  items, saleId, invoiceNumber, loadingOrder, saving, sendingKot, error,
   guests, waiterId, waiters, isWaiterUser, customerId, tableLabel, seatsLeft, overCapacity,
   servicePct, taxId, discount, search, activeCategory,
   showPayment, paymentMethod, amountPaid, cardReference, amountRef,
+  newItemCount,
   categories, menu, subtotal, serviceCharge, taxAmount, discountAmount, total, changeDue, quickAmounts,
-  quickNotes, lkr, isOutOfStock, qtyOf, deposit, lineTotal, hasNote, canMake, itemWarning, warningCount,
+  quickNotes, lkr, isOutOfStock, qtyOf, kotStatusOf, deposit, lineTotal, hasNote, canMake, itemWarning, warningCount,
   addProduct, changeQty, removeItem, toggleNote,
-  holdOrder, printBill, openPayment, selectMethod, confirmPayment,
+  holdOrder, printBill, sendToKitchen, openPayment, selectMethod, confirmPayment,
 } = useDineInOrder(props, emit)
+
+// ── Cancel bill ─────────────────────────────────────────
+const showCancelConfirm = ref(false)
+const cancelling        = ref(false)
+
+async function cancelBill() {
+  cancelling.value = true
+  try {
+    if (saleId.value) {
+      await axios.delete(`/api/sales/${saleId.value}`)
+    }
+    showCancelConfirm.value = false
+    emit('back')
+  } catch (e) {
+    error.value = e.response?.data?.message ?? 'Failed to cancel bill.'
+    showCancelConfirm.value = false
+  } finally { cancelling.value = false }
+}
+
+// ── Table switch floor plan ──────────────────────────────
+const showTableSwitch  = ref(false)
+const floorData        = ref({})
+const floorLoading     = ref(false)
+const activeSwitchSection = ref('All')
+
+const CELL = 110
+const cw = 20, ch = 10, pad = ch + 6
+
+const switchSections = computed(() => Object.keys(floorData.value).filter(Boolean))
+const switchAllTables = computed(() => Object.values(floorData.value).flat())
+const switchFiltered  = computed(() => {
+  let list = activeSwitchSection.value === 'All'
+    ? switchAllTables.value
+    : switchAllTables.value.filter(t => t.section === activeSwitchSection.value)
+  const posCount = {}
+  for (const t of list) { const k = `${t.pos_x},${t.pos_y}`; posCount[k] = (posCount[k]||0)+1 }
+  const dups = new Set(Object.keys(posCount).filter(k => posCount[k] > 1 || k.includes('null')))
+  let col = 0, row = 0
+  return list.map(t => {
+    const k = `${t.pos_x},${t.pos_y}`
+    if (t.pos_x != null && t.pos_y != null && !dups.has(k)) return t
+    const tw = t.width || 2
+    const placed = { ...t, pos_x: col, pos_y: row }
+    col += tw; if (col >= 10) { col = 0; row += (t.height || 2) }
+    return placed
+  })
+})
+const switchCanvas = computed(() => {
+  if (!switchFiltered.value.length) return { width: '800px', height: '500px' }
+  const maxX = Math.max(...switchFiltered.value.map(t => (t.pos_x||0)+(t.width||2))) * CELL + 40
+  const maxY = Math.max(...switchFiltered.value.map(t => (t.pos_y||0)+(t.height||2))) * CELL + 40
+  return { width: Math.max(maxX,800)+'px', height: Math.max(maxY,400)+'px' }
+})
+function tStyle(t) {
+  return { left:(t.pos_x||0)*CELL+20+'px', top:(t.pos_y||0)*CELL+20+'px',
+           width:(t.width||2)*CELL-8+'px', height:(t.height||2)*CELL-8+'px' }
+}
+function svgW(t) { return (t.width||2)*CELL-8 }
+function svgH(t) { return (t.height||2)*CELL-8 }
+function topChairs(t)  { return Math.max(1, Math.round((t.capacity||2)/2.5)) }
+function sideChairs(t) { return Math.floor((t.capacity||2)/4) }
+function chairX(t,_,i,total) { return pad + (svgW(t)-pad*2)/(total+1)*i - cw/2 }
+function chairY(t,i,total)   { return pad + (svgH(t)-pad*2)/(total+1)*i - cw/2 }
+function tColor(status) {
+  return {available:'#22c55e',occupied:'#f97316',reserved:'#a855f7',maintenance:'#9ca3af'}[status]??'#9ca3af'
+}
+function cColor(status) {
+  return {available:'#16a34a',occupied:'#c2410c',reserved:'#7e22ce',maintenance:'#6b7280'}[status]??'#6b7280'
+}
+function isCurrent(t) { return String(t.table_number ?? t.number) === String(props.tableNumber) }
+
+async function openTableSwitch() {
+  showTableSwitch.value = true
+  activeSwitchSection.value = 'All'
+  floorLoading.value = true
+  try {
+    const { data } = await axios.get('/api/tables/floor-plan')
+    floorData.value = data
+  } catch { floorData.value = {} }
+  finally { floorLoading.value = false }
+}
+
+async function switchToTable(t) {
+  if (isCurrent(t)) return
+  showTableSwitch.value = false
+  await holdOrder()
+  emit('switch-table', String(t.table_number ?? t.number))
+}
+
+// ── Searchable customer dropdown ────────────────────────
+const customerSearch = ref('')
+const customerOpen   = ref(false)
+const customerDropdownRef = ref(null)
+
+const selectedCustomerName = computed(() => {
+  if (!customerId.value) return ''
+  return props.customers.find(c => c.id == customerId.value)?.name || ''
+})
+
+const filteredCustomers = computed(() => {
+  const q = customerSearch.value.trim().toLowerCase()
+  if (!q) return props.customers
+  return props.customers.filter(c =>
+    (c.name || '').toLowerCase().includes(q) ||
+    (c.phone || '').includes(q)
+  )
+})
+
+function selectCustomer(c) {
+  customerId.value    = c ? c.id : ''
+  customerSearch.value = ''
+  customerOpen.value  = false
+}
+
+function clearCustomer() {
+  customerId.value    = ''
+  customerSearch.value = ''
+  customerOpen.value  = false
+}
+
+function onClickOutside(e) {
+  if (customerDropdownRef.value && !customerDropdownRef.value.contains(e.target)) {
+    customerOpen.value = false
+  }
+}
+
+onMounted(() => document.addEventListener('mousedown', onClickOutside))
+onUnmounted(() => document.removeEventListener('mousedown', onClickOutside))
 </script>

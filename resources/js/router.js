@@ -13,6 +13,12 @@ const routes = [
         meta: { guest: true },
     },
     {
+        path: '/kot-print',
+        name: 'kot.print',
+        component: () => import('@/pages/KotPrint.vue'),
+        meta: { requiresAuth: true },
+    },
+    {
         path: '/',
         component: () => import('@/layouts/AppLayout.vue'),
         meta: { requiresAuth: true },

@@ -71,6 +71,7 @@
         @saved="onDineInSaved"
         @printed="id => router.push(`/sales/${id}`)"
         @paid="onDineInPaid"
+        @switch-table="tn => form.table_number = tn"
       />
 
       <!-- ── LEFT: Product browser (collapsible) ── -->
@@ -965,21 +966,20 @@
 
   </div>
 
-  <!-- Order type toggle — teleported into the main navbar -->
-  <Teleport to="#navbar-center">
+
+  <!-- Order type toggle — rendered in AppLayout navbar center -->
+  <Teleport to="#navbar-center" :disabled="!navbarReady">
     <div class="flex items-center gap-1 bg-gray-100 rounded-xl p-1 border border-gray-200">
-      <button
-        @click="form.order_type = 'dine_in'"
-        type="button"
+      <button @click="form.order_type = 'dine_in'" type="button"
         class="flex items-center justify-center gap-2 px-16 py-2 rounded-lg text-sm font-bold transition-all"
-        :class="form.order_type === 'dine_in' ? 'bg-amber-500 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'"
-      >🍽️ Dine-in</button>
-      <button
-        @click="form.order_type = 'takeaway'"
-        type="button"
+        :class="form.order_type === 'dine_in' ? 'bg-amber-500 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'">
+        🍽️ Dine-in
+      </button>
+      <button @click="form.order_type = 'takeaway'" type="button"
         class="flex items-center justify-center gap-2 px-16 py-2 rounded-lg text-sm font-bold transition-all"
-        :class="form.order_type === 'takeaway' ? 'bg-blue-500 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'"
-      >🚶 Walk-in</button>
+        :class="form.order_type === 'takeaway' ? 'bg-blue-500 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'">
+        🚶 Walk-in
+      </button>
     </div>
   </Teleport>
 
@@ -989,6 +989,7 @@
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import axios from 'axios'
+import { useCacheStore } from '@/stores/cache'
 import DineInOrder from '@/components/DineInOrder.vue'
 import DineInFloor from '@/components/DineInFloor.vue'
 import {
@@ -1001,6 +1002,8 @@ import {
 
 const router = useRouter()
 const route  = useRoute()
+const navbarReady = ref(false)
+const cache  = useCacheStore()
 
 // ── Data ──────────────────────────────────────────────
 const products        = ref([])
@@ -1706,6 +1709,7 @@ async function submit(billStatus) {
 
     const payload = {
       customer_id:    form.customer_id || null,
+      order_type:     form.order_type || 'takeaway',
       payment_method: isSplit ? 'other' : form.payment_method,
       payment_status: billStatus === 'draft' ? 'pending' : form.payment_status,
       discount:       form.discount,
@@ -1857,20 +1861,21 @@ function lkr(val) {
 }
 
 onMounted(async () => {
+  navbarReady.value = true
   loadingProducts.value = true
   const [p, c, t, tb, drafts] = await Promise.all([
-    axios.get('/api/products', { params: { per_page: 1000 } }),
-    axios.get('/api/customers/all'),
-    axios.get('/api/tax-settings'),
-    axios.get('/api/tables/all'),
+    cache.products({ per_page: 1000 }),
+    cache.customersAll(),
+    cache.taxSettings(),
+    cache.tablesAll(),
     axios.get('/api/sales', { params: { status: 'draft', per_page: 50 } }),
   ])
-  products.value        = [...p.data.data].sort((a, b) =>
+  products.value        = [...(p.data ?? p)].sort((a, b) =>
     String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' })
   )
-  customers.value       = c.data
-  taxes.value           = t.data.filter(x => x.is_active)
-  availableTables.value = tb.data
+  customers.value       = c.data ?? c
+  taxes.value           = (t.data ?? t).filter(x => x.is_active)
+  availableTables.value = tb.data ?? tb
   draftBills.value      = drafts.data.data
   loadingProducts.value = false
 

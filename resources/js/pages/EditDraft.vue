@@ -433,6 +433,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import axios from 'axios'
+import { useCacheStore } from '@/stores/cache'
 import {
   ArrowLeftIcon, PlusIcon, XMarkIcon,
   ShoppingCartIcon, UserIcon, UserPlusIcon, CreditCardIcon, CalculatorIcon,
@@ -442,6 +443,7 @@ import {
 
 const router        = useRouter()
 const route         = useRoute()
+const cache         = useCacheStore()
 const products      = ref([])
 const customers     = ref([])
 const availableTables = ref([])
@@ -533,6 +535,7 @@ async function saveNewCustomer() {
       email: newCustomer.email.trim() || null,
     })
     customers.value.unshift(data)
+    cache.invalidate('customers_all')
     form.customer_id = data.id
     showNewCustomer.value = false
     newCustomer.name = ''; newCustomer.phone = ''; newCustomer.email = ''
@@ -831,17 +834,17 @@ onMounted(async () => {
     recalc()
     paymentRows.value = [newPaymentRow(form.payment_method, form.amount_paid, '')]
 
-    // Load shared data
+    // Load shared data (cached)
     const [p, c, t, tb] = await Promise.all([
-      axios.get('/api/products', { params: { per_page: 1000 } }),
-      axios.get('/api/customers/all'),
-      axios.get('/api/tax-settings'),
-      axios.get('/api/tables/all'),
+      cache.products({ per_page: 1000 }),
+      cache.customersAll(),
+      cache.taxSettings(),
+      cache.tablesAll(),
     ])
-    products.value  = p.data.data
-    customers.value = c.data
-    taxes.value     = t.data.filter(x => x.is_active)
-    availableTables.value = tb.data
+    products.value  = p.data ?? p
+    customers.value = c.data ?? c
+    taxes.value     = (t.data ?? t).filter(x => x.is_active)
+    availableTables.value = tb.data ?? tb
   } catch (e) {
     error.value = 'Failed to load draft bill'
   }

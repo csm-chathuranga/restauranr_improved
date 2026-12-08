@@ -894,6 +894,7 @@
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import axios from 'axios'
+import { useCacheStore } from '@/stores/cache'
 import {
   ArrowLeftIcon, PlusIcon, XMarkIcon, TrashIcon,
   ShoppingCartIcon, CheckCircleIcon, ArrowPathIcon,
@@ -903,6 +904,7 @@ import {
 
 const router = useRouter()
 const route  = useRoute()
+const cache  = useCacheStore()
 
 // ── Data ──────────────────────────────────────────────
 const products        = ref([])
@@ -1686,19 +1688,19 @@ function lkr(val) {
 
 onMounted(async () => {
   const [p, c, t, tb, drafts, wu] = await Promise.all([
-    axios.get('/api/products', { params: { per_page: 1000 } }),
-    axios.get('/api/customers/all'),
-    axios.get('/api/tax-settings'),
-    axios.get('/api/tables/all'),
+    cache.products({ per_page: 1000 }),
+    cache.customersAll(),
+    cache.taxSettings(),
+    cache.tablesAll(),
     axios.get('/api/sales', { params: { status: 'draft', per_page: 50 } }),
-    axios.get('/api/users', { params: { role: 'waiter', per_page: 100 } }),
+    cache.waiters(),
   ])
-  products.value        = p.data.data
-  customers.value       = c.data
-  taxes.value           = t.data.filter(x => x.is_active)
-  availableTables.value = tb.data
+  products.value        = p.data ?? p
+  customers.value       = c.data ?? c
+  taxes.value           = (t.data ?? t).filter(x => x.is_active)
+  availableTables.value = tb.data ?? tb
   draftBills.value      = drafts.data.data
-  waiters.value         = (wu.data.data || []).filter(u => u.role === 'waiter')
+  waiters.value         = ((wu.data ?? wu) || []).filter(u => u.role === 'waiter')
 
   // Default to Liquor category if it exists
   const hasLiquor = products.value.some(p => p.category?.name === 'Liquor')

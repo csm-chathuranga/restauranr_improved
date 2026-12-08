@@ -111,10 +111,10 @@
             <ArrowsPointingInIcon v-else class="w-3.5 h-3.5" />
             {{ sidebarHidden ? 'Exit Full Screen' : 'Full Screen' }}
           </button>
-          <button @click="() => window.location.reload()"
-            title="Refresh page"
-            class="p-1.5 rounded-lg border border-gray-200 text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition-colors">
-            <ArrowPathIcon class="w-4 h-4" />
+          <button @click="location.reload()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors">
+            <ArrowPathIcon class="w-3.5 h-3.5" />
+            Refresh
           </button>
           <span class="text-sm text-gray-500">{{ currentDate }}</span>
         </div>
@@ -184,6 +184,7 @@
   <GettingStarted v-model="showGuide" />
   <ShiftModal v-if="showShiftModal" :current-shift="currentShift" :required="shiftRequired || shiftStale" :stale="shiftStale" @close="ui.closeShiftModal()" @shifted="onShifted" />
   <CashOutModal v-if="showCashOutModal" @close="showCashOutModal = false" @saved="showCashOutModal = false" />
+  <KotPrintLayer />
 </template>
 
 <script setup>
@@ -195,6 +196,7 @@ import axios from 'axios'
 import GettingStarted from '@/components/GettingStarted.vue'
 import ShiftModal from '@/components/ShiftModal.vue'
 import CashOutModal from '@/components/CashOutModal.vue'
+import KotPrintLayer from '@/components/KotPrintLayer.vue'
 import {
   HomeIcon, CubeIcon, TagIcon, UsersIcon,
   TruckIcon, ShoppingCartIcon, ArchiveBoxIcon,

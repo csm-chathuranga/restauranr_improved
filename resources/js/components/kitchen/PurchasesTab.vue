@@ -92,8 +92,8 @@
   </div>
 
   <!-- New Purchase Modal -->
-  <Teleport to="body">
-    <div v-if="showModal" class="fixed inset-0 z-50 flex items-start justify-center pt-12 px-4"
+  <Teleport v-if="showModal" to="body">
+    <div class="fixed inset-0 z-50 flex items-start justify-center pt-12 px-4"
       style="background:rgba(0,0,0,0.5)" @mousedown.self="showModal = false">
       <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col">
         <!-- Modal header -->
@@ -202,7 +202,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import axios from 'axios'
 import { PlusIcon, ChevronRightIcon, ArrowPathIcon, TrashIcon, XMarkIcon } from '@heroicons/vue/24/outline'
 
@@ -321,4 +321,9 @@ function fmtDate(d) {
 }
 
 onMounted(fetchList)
+
+onUnmounted(() => {
+  clearTimeout(debounceTimer)
+  showModal.value = false
+})
 </script>

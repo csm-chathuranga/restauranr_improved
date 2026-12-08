@@ -119,6 +119,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/sales/{sale}/transfer',           [SaleController::class, 'transfer']);
     Route::post('/sales/{sale}/merge',              [SaleController::class, 'merge']);
     Route::post('/sales/{sale}/split',              [SaleController::class, 'split']);
+    Route::post('/sales/{sale}/send-to-kitchen',    [\App\Http\Controllers\Api\KitchenOrderController::class, 'sendToKitchen']);
     Route::apiResource('purchases',  PurchaseController::class)->except(['update']);
     Route::patch('/purchases/{purchase}/status', [PurchaseController::class, 'updateStatus']);
 

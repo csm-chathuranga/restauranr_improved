@@ -1,6 +1,7 @@
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import axios from 'axios'
 import { useAuthStore } from '@/stores/auth'
+import { useCacheStore } from '@/stores/cache'
 
 export const QUICK_NOTES = ['No Ice', 'Less Sugar', 'Extra Spicy', 'No Onion', 'Well Done', 'Medium', 'No Garnish']
 
@@ -21,8 +22,11 @@ function errorMessage(e) {
  * `props` are the DineInOrder component props; `emit` is its emit function.
  */
 export function useDineInOrder(props, emit) {
-  const auth = useAuthStore()
+  const auth   = useAuthStore()
+  const cache  = useCacheStore()
   const isWaiterUser = auth.user?.role === 'waiter'
+
+  let mounted = true
 
   // ── State ───────────────────────────────────────────
   const items         = ref([])
@@ -37,7 +41,7 @@ export function useDineInOrder(props, emit) {
   const waiters    = ref([])
   const customerId = ref('')
   const orderNotes = ref('')
-  const servicePct = ref(0)
+  const servicePct = ref(10)
   const taxId      = ref('')
   const discount   = ref(0)
 
@@ -82,6 +86,16 @@ export function useDineInOrder(props, emit) {
     return items.value.find(i => i.product_id == productId)?.quantity || 0
   }
 
+  // 'sent' = all sent, 'new' = none sent, 'mixed' = some sent
+  function kotStatusOf(productId) {
+    const matching = items.value.filter(i => i.product_id == productId)
+    if (!matching.length) return 'new'
+    const sentCount = matching.filter(i => i.kot_sent).length
+    if (sentCount === 0) return 'new'
+    if (sentCount === matching.length) return 'sent'
+    return 'mixed'
+  }
+
   // Servings the ingredient stock allows; null when the dish has no recipe
   function canMake(p) {
     return p?.can_make ?? null
@@ -97,11 +111,11 @@ export function useDineInOrder(props, emit) {
   // ── Order items ─────────────────────────────────────
   function addProduct(p) {
     if (isOutOfStock(p)) return
-    const existing = items.value.find(i => i.product_id == p.id && !i.serving_ml && !i.open_bottle_id)
+    const existing = items.value.find(i => i.product_id == p.id && !i.serving_ml && !i.open_bottle_id && !i.kot_sent)
     if (existing) { existing.quantity++; return }
     items.value.push({
       product_id: p.id, product: p, name: p.name, price: Number(p.selling_price || 0),
-      quantity: 1, note: '', showNote: false, serving_ml: 0, open_bottle_id: null,
+      quantity: 1, note: '', showNote: false, serving_ml: 0, open_bottle_id: null, kot_sent: false,
     })
   }
 
@@ -149,8 +163,6 @@ export function useDineInOrder(props, emit) {
 
   // ── Persistence ─────────────────────────────────────
   function buildPayload(status) {
-    const itemNotes = items.value.filter(i => i.note).map(i => `${i.name}: ${i.note}`)
-    const notes = [orderNotes.value, ...itemNotes].filter(Boolean).join('\n')
     return {
       order_type:     'dine_in',
       table_number:   props.tableNumber,
@@ -161,7 +173,7 @@ export function useDineInOrder(props, emit) {
       tax:            taxAmount.value,
       tax_rate:       taxRate.value,
       service_charge: serviceCharge.value,
-      notes:          notes || null,
+      notes:          orderNotes.value || null,
       status,
       // Held bills are unpaid; the store endpoint still requires a payment method
       payment_method: 'cash',
@@ -172,6 +184,8 @@ export function useDineInOrder(props, emit) {
         quantity:              Number(i.quantity),
         unit_price:            i.price,
         discount:              0,
+        note:                  i.note || null,
+        kot_sent:              !!i.kot_sent,
         empty_bottle_returned: false,
         bottle_deposit_amount: Number(i.product?.bottle_deposit_amount || 0),
         serving_ml:            i.serving_ml || 0,
@@ -186,6 +200,28 @@ export function useDineInOrder(props, emit) {
       : await axios.post('/api/sales', payload)
     saleId.value = data.id ?? saleId.value
     return data
+  }
+
+  const newItemCount = computed(() => items.value.filter(i => !i.kot_sent).length)
+  const sendingKot   = ref(false)
+
+  async function sendToKitchen() {
+    if (!items.value.length) return
+    sendingKot.value = true; error.value = ''
+    try {
+      await persist(buildPayload('draft'))
+      const { data } = await axios.post(`/api/sales/${saleId.value}/send-to-kitchen`)
+      items.value.forEach(i => { if (!i.kot_sent) i.kot_sent = true })
+      if (data.kots?.length) printKot(data)
+      emit('kot-sent', data.kot_count)
+    } catch (e) {
+      error.value = errorMessage(e)
+    } finally { sendingKot.value = false }
+  }
+
+  function printKot(data) {
+    const now = data.sent_at || new Date().toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit' })
+    cache.setPendingKot({ ...data, sent_at: now })
   }
 
   async function holdOrder() {
@@ -253,6 +289,7 @@ export function useDineInOrder(props, emit) {
     loadingOrder.value = true
     try {
       const { data } = await axios.get(`/api/sales/${draft.id}`)
+      if (!mounted) return
       saleId.value        = data.id
       invoiceNumber.value = data.invoice_number || ''
       guests.value        = data.guest_count || 1
@@ -262,32 +299,34 @@ export function useDineInOrder(props, emit) {
       discount.value      = Number(data.discount || 0)
       taxId.value         = props.taxes.find(t => Number(t.rate) === Number(data.tax_rate))?.id ?? ''
       items.value = (data.items || []).map(si => ({
+        id:             si.id,
         product_id:     si.product_id,
         product:        props.products.find(p => p.id == si.product_id) || si.product,
         name:           si.product?.name || '',
         price:          Number(si.unit_price || 0),
         quantity:       Number(si.quantity || 0),
-        note: '', showNote: false,
+        note: si.note || '', showNote: !!(si.note),
         serving_ml:     Number(si.serving_ml || 0),
         open_bottle_id: si.open_bottle_id || null,
+        kot_sent:       !!si.kot_sent,
       }))
-      servicePct.value = subtotal.value > 0
-        ? round2((Number(data.service_charge || 0) / subtotal.value) * 100)
-        : 0
+      servicePct.value = subtotal.value > 0 && Number(data.service_charge || 0) > 0
+        ? round2((Number(data.service_charge) / subtotal.value) * 100)
+        : 10
     } catch (e) {
-      error.value = errorMessage(e)
-    } finally { loadingOrder.value = false }
+      if (mounted) error.value = errorMessage(e)
+    } finally { if (mounted) loadingOrder.value = false }
   }
 
   async function loadWaiters() {
     try {
-      const { data } = await axios.get('/api/waiters')
-      waiters.value = data
+      const data = await cache.waiters()
+      if (!mounted) return
+      waiters.value = data?.data ?? data ?? []
     } catch {
-      waiters.value = []
+      if (mounted) waiters.value = []
     }
-    // A waiter taking the order is the assigned waiter, unless the held order already has one
-    if (isWaiterUser && !waiterId.value) waiterId.value = auth.user.id
+    if (mounted && isWaiterUser && !waiterId.value) waiterId.value = auth.user.id
   }
 
   onMounted(async () => {
@@ -295,19 +334,22 @@ export function useDineInOrder(props, emit) {
     await loadWaiters()
   })
 
+  onUnmounted(() => { mounted = false })
+
   return {
     // state
-    items, saleId, invoiceNumber, loadingOrder, saving, error,
+    items, saleId, invoiceNumber, loadingOrder, saving, sendingKot, error,
     guests, waiterId, waiters, isWaiterUser, customerId, tableLabel, seatsLeft, overCapacity,
     servicePct, taxId, discount, search, activeCategory,
     showPayment, paymentMethod, amountPaid, cardReference, amountRef,
+    newItemCount,
     // derived
     categories, menu, subtotal, serviceCharge, taxAmount, discountAmount, total, changeDue, quickAmounts,
     // helpers
-    quickNotes: QUICK_NOTES, lkr, isOutOfStock, qtyOf, deposit, lineTotal, hasNote,
+    quickNotes: QUICK_NOTES, lkr, isOutOfStock, qtyOf, kotStatusOf, deposit, lineTotal, hasNote,
     canMake, itemWarning, warningCount,
     // actions
     addProduct, changeQty, removeItem, toggleNote,
-    holdOrder, printBill, openPayment, selectMethod, confirmPayment,
+    holdOrder, printBill, sendToKitchen, openPayment, selectMethod, confirmPayment,
   }
 }

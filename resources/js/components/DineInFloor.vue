@@ -83,7 +83,7 @@
             <span class="flex-1 h-px bg-gray-200"></span>
           </h4>
 
-          <div class="grid gap-4" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">
+          <div class="grid gap-4" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">
             <button
               v-for="t in g.tables" :key="t.id" type="button"
               @click="state(t) !== 'maintenance' && $emit('select', String(t.table_number))"
