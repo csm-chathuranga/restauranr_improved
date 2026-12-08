@@ -314,7 +314,8 @@ export function useDineInOrder(props, emit) {
         ? round2((Number(data.service_charge) / subtotal.value) * 100)
         : 10
     } catch (e) {
-      if (mounted) error.value = errorMessage(e)
+      // 404 means the draft was deleted — start a fresh order silently
+      if (e.response?.status !== 404 && mounted) error.value = errorMessage(e)
     } finally { if (mounted) loadingOrder.value = false }
   }
 

@@ -67,7 +67,7 @@
         :taxes="taxes"
         :draft-bills="draftBills"
         :loading-products="loadingProducts"
-        @back="form.table_number = ''"
+        @back="onDineInBack"
         @saved="onDineInSaved"
         @printed="id => router.push(`/sales/${id}`)"
         @paid="onDineInPaid"
@@ -1086,6 +1086,11 @@ const visibleDrafts       = computed(() =>
 function onDraftTabClick(draft) {
   if (isWalkIn.value) return loadDraft(draft)
   form.table_number = String(draft.table_number)
+}
+
+async function onDineInBack() {
+  form.table_number = ''
+  await refreshDrafts()
 }
 
 async function onDineInSaved() {
