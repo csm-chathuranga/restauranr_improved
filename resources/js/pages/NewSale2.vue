@@ -524,6 +524,16 @@
               <PlusIcon class="w-4 h-4" /> Add item manually
             </button>
           </div>
+
+          <!-- Order notes -->
+          <div class="px-3 pb-3">
+            <textarea
+              v-model="form.notes"
+              rows="2"
+              placeholder="Order notes (e.g. extra sauce, allergies…)"
+              class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:border-amber-400 resize-none"
+            ></textarea>
+          </div>
         </div>
 
         <!-- ── Totals + Payment (pinned) ── -->
@@ -1911,6 +1921,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  navbarReady.value = false  // disable Teleport before DOM teardown
   closeScanner()
   clearTimeout(barcodeClearTimer)
   document.removeEventListener('keydown', handleKeydown)

@@ -116,7 +116,6 @@
             <ArrowPathIcon class="w-3.5 h-3.5" />
             Refresh
           </button>
-          <span class="text-sm text-gray-500">{{ currentDate }}</span>
         </div>
 
         <!-- CENTER: page-specific content (e.g. order type toggle) -->

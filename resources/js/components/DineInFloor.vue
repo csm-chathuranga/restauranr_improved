@@ -83,12 +83,12 @@
             <span class="flex-1 h-px bg-gray-200"></span>
           </h4>
 
-          <div class="grid gap-4" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">
+          <div class="grid gap-4" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
             <button
               v-for="t in g.tables" :key="t.id" type="button"
               @click="state(t) !== 'maintenance' && $emit('select', String(t.table_number))"
               :disabled="state(t) === 'maintenance'"
-              class="group flex flex-col text-left bg-white rounded-2xl border-2 overflow-hidden shadow-md transition-all duration-150 hover:-translate-y-1 active:scale-[0.97]"
+              class="group w-full flex flex-col text-left bg-white rounded-2xl border-2 overflow-hidden shadow-md transition-all duration-150 hover:-translate-y-1 active:scale-[0.97]"
               :class="STATUS_META[state(t)].card"
             >
               <!-- Solid status header -->
@@ -132,7 +132,7 @@
                 </template>
                 <p v-else-if="state(t) === 'occupied'" class="text-[11px] text-gray-400 mt-2">No open bill — tap to start one</p>
                 <p v-else-if="state(t) === 'available'"
-                  class="mt-2 inline-flex items-center justify-center gap-1 self-start px-3 py-1.5 rounded-lg bg-green-500 text-white text-xs font-bold group-hover:bg-green-600 transition-colors">
+                  class="mt-3 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-green-500 text-white text-sm font-bold group-hover:bg-green-600 transition-colors">
                   <PlusIcon class="w-4 h-4" /> Start order
                 </p>
               </div>

@@ -5,7 +5,7 @@
         <div class="kot-header">KITCHEN ORDER TICKET</div>
         <div class="kot-header kot-number">{{ kot.kot_number }}</div>
         <div class="kot-rule"></div>
-        <div class="kot-meta"><span>Station</span><strong>{{ kot.station.toUpperCase() }}</strong></div>
+        <div class="kot-meta"><span>Station</span><strong>{{ (kot.station || '').toUpperCase() }}</strong></div>
         <div v-if="data.invoice" class="kot-meta"><span>Order</span><strong>{{ data.invoice }}</strong></div>
         <div class="kot-meta"><span>Type</span><strong>DINE IN</strong></div>
         <div v-if="data.table" class="kot-meta"><span>Table</span><strong>{{ data.table }}</strong></div>
