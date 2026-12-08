@@ -120,10 +120,10 @@ class KitchenOrderController extends Controller
 
         if ($items->isEmpty()) return ['count' => 0, 'kots' => []];
 
-        $byStation = $items->groupBy(function (SaleItem $item) {
+        $validStations = ['kitchen', 'bar', 'dessert', 'cold'];
+        $byStation = $items->groupBy(function (SaleItem $item) use ($validStations) {
             $station = $item->product?->category?->kitchen_station ?? '';
-            if (empty($station) || $station === 'none') return null;
-            return $station;
+            return in_array($station, $validStations) ? $station : null;
         })->filter(fn($group, $station) => $station !== null);
 
         $kots = [];
@@ -170,9 +170,8 @@ class KitchenOrderController extends Controller
             ];
         }
 
-        // Items with no kitchen station are still marked sent so they don't get re-sent
-        $items->whereNull('product.category.kitchen_station')
-            ->merge($items->filter(fn($i) => in_array($i->product?->category?->kitchen_station ?? '', ['', 'none'])))
+        // Items with no valid kitchen station are still marked sent so they don't get re-sent
+        $items->filter(fn($i) => !in_array($i->product?->category?->kitchen_station ?? '', $validStations))
             ->each(fn($i) => $i->update(['kot_sent' => true]));
 
         return ['count' => count($kots), 'kots' => $kots];
