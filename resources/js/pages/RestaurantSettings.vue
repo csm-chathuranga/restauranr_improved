@@ -184,6 +184,10 @@
           <label class="form-label">Country</label>
           <input v-model="form.country" class="form-input" maxlength="100" />
         </div>
+        <div>
+          <label class="form-label">Phone</label>
+          <input v-model="form.phone" class="form-input" maxlength="50" placeholder="e.g. 077 9915 909" />
+        </div>
       </div>
 
       <div v-if="previewLogo || currentLogo" class="pt-2">
@@ -217,6 +221,7 @@ const form = reactive({
   address: '',
   city: '',
   country: '',
+  phone: '',
   shop_type: 'restaurant',
   enabled_product_types: ['food', 'other'],
   show_kot: true,
@@ -280,6 +285,7 @@ async function load() {
   form.address = data.address ?? ''
   form.city = data.city ?? ''
   form.country = data.country ?? ''
+  form.phone = data.phone ?? ''
   form.shop_type = data.shop_type ?? 'restaurant'
   form.enabled_product_types = data.enabled_product_types ?? ['food', 'other']
   form.show_kot = data.show_kot ?? true
@@ -309,6 +315,7 @@ async function save() {
     payload.append('address', form.address || '')
     payload.append('city', form.city || '')
     payload.append('country', form.country || '')
+    payload.append('phone', form.phone || '')
     payload.append('shop_type', form.shop_type || 'restaurant')
     form.enabled_product_types.forEach(t => payload.append('enabled_product_types[]', t))
     payload.append('show_kot', form.show_kot ? '1' : '0')

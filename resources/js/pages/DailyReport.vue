@@ -101,33 +101,33 @@
         <div>
           <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Day Summary</h3>
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-              <p class="text-xs text-gray-500 font-medium">Total Bills</p>
-              <p class="text-2xl font-black text-gray-900 mt-1">{{ report.totals.bill_count }}</p>
+            <div class="rounded-2xl p-4 shadow" style="background:#1e293b;">
+              <p class="text-xs font-bold uppercase tracking-wide" style="color:#94a3b8;">Total Bills</p>
+              <p class="text-2xl font-black mt-1" style="color:#f1f5f9;">{{ report.totals.bill_count }}</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-              <p class="text-xs text-gray-500 font-medium">Total Revenue</p>
-              <p class="text-xl font-black text-green-600 mt-1">{{ lkr(report.totals.total_revenue) }}</p>
+            <div class="rounded-2xl p-4 shadow" style="background:#16a34a;">
+              <p class="text-xs font-bold uppercase tracking-wide" style="color:#bbf7d0;">Total Revenue</p>
+              <p class="text-xl font-black mt-1" style="color:#fff;">{{ lkr(report.totals.total_revenue) }}</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-              <p class="text-xs text-gray-500 font-medium">Subtotal</p>
-              <p class="text-xl font-black text-gray-800 mt-1">{{ lkr(report.totals.subtotal) }}</p>
+            <div class="rounded-2xl p-4 shadow" style="background:#0369a1;">
+              <p class="text-xs font-bold uppercase tracking-wide" style="color:#bae6fd;">Subtotal</p>
+              <p class="text-xl font-black mt-1" style="color:#fff;">{{ lkr(report.totals.subtotal) }}</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-              <p class="text-xs text-gray-500 font-medium">Service Charge</p>
-              <p class="text-xl font-black text-blue-600 mt-1">{{ lkr(report.totals.total_service_charge ?? 0) }}</p>
+            <div class="rounded-2xl p-4 shadow" style="background:#7c3aed;">
+              <p class="text-xs font-bold uppercase tracking-wide" style="color:#ddd6fe;">Service Charge</p>
+              <p class="text-xl font-black mt-1" style="color:#fff;">{{ lkr(report.totals.total_service_charge ?? 0) }}</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-              <p class="text-xs text-gray-500 font-medium">Tax</p>
-              <p class="text-xl font-black text-purple-600 mt-1">{{ lkr(report.totals.total_tax ?? 0) }}</p>
+            <div class="rounded-2xl p-4 shadow" style="background:#9333ea;">
+              <p class="text-xs font-bold uppercase tracking-wide" style="color:#f3e8ff;">Tax</p>
+              <p class="text-xl font-black mt-1" style="color:#fff;">{{ lkr(report.totals.total_tax ?? 0) }}</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-              <p class="text-xs text-gray-500 font-medium">Discounts</p>
-              <p class="text-xl font-black text-red-500 mt-1">-{{ lkr(report.totals.total_discount ?? 0) }}</p>
+            <div class="rounded-2xl p-4 shadow" style="background:#dc2626;">
+              <p class="text-xs font-bold uppercase tracking-wide" style="color:#fecaca;">Discounts</p>
+              <p class="text-xl font-black mt-1" style="color:#fff;">-{{ lkr(report.totals.total_discount ?? 0) }}</p>
             </div>
-            <div v-for="p in report.payments" :key="p.payment_method" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-              <p class="text-xs text-gray-500 font-medium capitalize">{{ p.payment_method?.replace(/_/g,' ') }}</p>
-              <p class="text-xl font-black text-amber-600 mt-1">{{ lkr(p.amount) }}</p>
+            <div v-for="p in report.payments" :key="p.payment_method" class="rounded-2xl p-4 shadow" style="background:#d97706;">
+              <p class="text-xs font-bold uppercase tracking-wide capitalize" style="color:#fef3c7;">{{ p.payment_method?.replace(/_/g,' ') }}</p>
+              <p class="text-xl font-black mt-1" style="color:#fff;">{{ lkr(p.amount) }}</p>
             </div>
           </div>
         </div>

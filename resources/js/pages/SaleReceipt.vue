@@ -148,11 +148,11 @@
           <div style="font-size:19px; font-weight:700; letter-spacing:1px; text-transform:uppercase;">
             {{ receiptCompanyName }}
           </div>
-          <div v-if="receiptAddress" style="font-size:14px; margin-top:2px; line-height:1.35; white-space:pre-line; font-weight:400;">
+          <div v-if="receiptAddress" style="font-size:11px; margin-top:2px; line-height:1.4; white-space:pre-line; font-weight:400;">
             {{ receiptAddress }}
           </div>
           <div style="font-size:14px; margin-top:2px; font-weight:400;">Bill Receipt</div>
-          <div style="font-size:12px; margin-top:1px; font-weight:700;">{{ sale.invoice_number }}</div>
+          <div style="font-size:12px; margin-top:1px; font-weight:700; white-space:nowrap;">{{ sale.invoice_number }}</div>
         </div>
 
         <hr class="receipt-divider-double" />
@@ -454,9 +454,11 @@ const restaurant     = ref({ name: '', address: '', city: '', country: '' })
 
 const receiptCompanyName = computed(() => (restaurant.value.name || appName))
 const receiptAddress = computed(() => {
-  const lines = [restaurant.value.address, [restaurant.value.city, restaurant.value.country].filter(Boolean).join(', ')]
-    .map(v => (v || '').trim())
-    .filter(Boolean)
+  const lines = [
+    restaurant.value.address,
+    [restaurant.value.city, restaurant.value.country].filter(Boolean).join(', '),
+    restaurant.value.phone || restaurant.value.mobile || restaurant.value.tel || '',
+  ].map(v => (v || '').trim()).filter(Boolean)
   return lines.join('\n')
 })
 const paymentSummary = computed(() => {
