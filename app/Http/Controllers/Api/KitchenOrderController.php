@@ -123,8 +123,8 @@ class KitchenOrderController extends Controller
         $validStations = ['kitchen', 'bar', 'dessert', 'cold'];
         $byStation = $items->groupBy(function (SaleItem $item) use ($validStations) {
             $station = $item->product?->category?->kitchen_station ?? '';
-            return in_array($station, $validStations) ? $station : null;
-        })->filter(fn($group, $station) => $station !== null);
+            return in_array($station, $validStations) ? $station : '__none__';
+        })->filter(fn($group, $station) => $station !== '__none__');
 
         $kots = [];
         foreach ($byStation as $station => $stationItems) {
