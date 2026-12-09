@@ -3,13 +3,21 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { useAuthStore } from '@/stores/auth'
+import { useUiStore } from '@/stores/ui'
 
 const auth   = useAuthStore()
+const ui     = useUiStore()
 const router = useRouter()
+
+function applyDark(val) {
+  document.documentElement.classList.toggle('dark', val)
+}
+
+watch(() => ui.darkMode, applyDark, { immediate: true })
 
 let handlingAuth = false
 axios.interceptors.response.use(

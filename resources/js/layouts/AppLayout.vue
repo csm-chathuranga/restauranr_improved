@@ -4,7 +4,7 @@
     class="fixed inset-0 bg-black/50 z-30 md:hidden"
     @click="mobileMenuOpen = false"></div>
 
-  <div class="flex h-screen overflow-hidden" style="background:#f1f5f9">
+  <div class="flex h-screen overflow-hidden bg-slate-100 dark:bg-slate-900">
     <!-- Sidebar — desktop: inline; mobile: fixed drawer -->
     <aside
       :class="[
@@ -16,7 +16,7 @@
       @mouseleave="sidebarHovered = false">
 
       <!-- Inner panel: inline when expanded, absolute overlay when collapsed+hovered -->
-      <div class="bg-gray-900 text-white flex flex-col h-full transition-all duration-200"
+      <div class="bg-gray-900 dark:bg-black text-white flex flex-col h-full transition-all duration-200"
         :class="collapsed && sidebarHovered
           ? 'absolute top-0 left-0 w-[232px] shadow-2xl z-50'
           : 'w-full'">
@@ -104,7 +104,7 @@
     <!-- Mobile sidebar drawer -->
     <aside class="fixed inset-y-0 left-0 z-40 w-[232px] md:hidden transition-transform duration-200"
       :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'">
-      <div class="bg-gray-900 text-white flex flex-col h-full">
+      <div class="bg-gray-900 dark:bg-black text-white flex flex-col h-full">
         <!-- Logo -->
         <div class="flex items-center gap-3 px-3 py-5 border-b border-gray-800 min-h-[72px]">
           <img v-if="restaurant.logo_url" :src="restaurant.logo_url" alt="Restaurant logo" class="w-10 h-10 rounded-lg object-cover border border-gray-700 shrink-0" />
@@ -163,7 +163,7 @@
     <!-- Main area -->
     <div class="flex-1 flex flex-col min-h-0 min-w-0">
       <!-- Top bar -->
-      <header class="relative bg-white border-b border-gray-200 px-3 md:px-6 py-2 md:py-3 flex items-center gap-2">
+      <header class="relative bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 px-3 md:px-6 py-2 md:py-3 flex items-center gap-2">
         <!-- Hamburger (mobile only) -->
         <button @click="mobileMenuOpen = true"
           class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors shrink-0">
@@ -177,15 +177,15 @@
             <HomeIcon class="w-4 h-4" />
             <span class="hidden sm:inline">Home</span>
           </router-link>
-          <h1 class="text-sm md:text-lg font-semibold text-gray-800 truncate">{{ pageTitle }}</h1>
+          <h1 class="text-sm md:text-lg font-semibold text-gray-800 dark:text-slate-100 truncate">{{ pageTitle }}</h1>
           <button @click="toggleSidebarHidden"
-            class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors shrink-0">
+            class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-slate-600 text-xs font-medium text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-100 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors shrink-0">
             <ArrowsPointingOutIcon v-if="!sidebarHidden" class="w-3.5 h-3.5" />
             <ArrowsPointingInIcon v-else class="w-3.5 h-3.5" />
             {{ sidebarHidden ? 'Exit Full Screen' : 'Full Screen' }}
           </button>
           <button @click="location.reload()"
-            class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors shrink-0">
+            class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-slate-600 text-xs font-medium text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-100 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors shrink-0">
             <ArrowPathIcon class="w-3.5 h-3.5" />
             Refresh
           </button>
@@ -208,12 +208,19 @@
             <span class="hidden sm:inline" v-else>No Shift</span>
           </button>
           <button v-if="currentShift && auth.user?.role === 'cashier'" @click="showCashOutModal = true"
-            class="inline-flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 text-xs font-semibold transition-colors">
+            class="inline-flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 dark:bg-orange-500 dark:text-white dark:border-orange-500 dark:hover:bg-orange-400">
             <BanknotesIcon class="w-3.5 h-3.5" />
             <span class="hidden sm:inline">Cash Out</span>
           </button>
+          <!-- Dark mode toggle -->
+          <button @click="ui.toggleDarkMode()"
+            :title="ui.darkMode ? 'Switch to light mode' : 'Switch to dark mode'"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-gray-200 dark:border-slate-600 text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-100 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors shrink-0">
+            <SunIcon v-if="ui.darkMode" class="w-4 h-4" />
+            <MoonIcon v-else class="w-4 h-4" />
+          </button>
           <button @click="showGuide = true"
-            class="hidden sm:inline-flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 text-xs font-semibold transition-colors">
+            class="hidden sm:inline-flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 dark:bg-amber-500 dark:text-white dark:border-amber-500 dark:hover:bg-amber-400">
             <span class="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] font-bold leading-none">?</span>
             <span class="hidden md:inline">Getting Started</span>
           </button>
@@ -228,7 +235,7 @@
               <p class="text-[10px] text-gray-400">{{ auth.user?.email }}</p>
             </div>
             <button @click="doLogout"
-              class="inline-flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 text-xs font-semibold transition-colors">
+              class="inline-flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 dark:bg-red-600 dark:text-white dark:border-red-600 dark:hover:bg-red-500">
               <ArrowRightOnRectangleIcon class="w-3.5 h-3.5" />
               <span class="hidden sm:inline">Logout</span>
             </button>
@@ -283,7 +290,7 @@ import {
   ReceiptPercentIcon, BeakerIcon, ScaleIcon,
   PresentationChartLineIcon, DocumentTextIcon,
   ArrowUturnLeftIcon, WalletIcon, Squares2X2Icon,
-  Bars3Icon, XMarkIcon,
+  Bars3Icon, XMarkIcon, MoonIcon, SunIcon,
 } from '@heroicons/vue/24/outline'
 
 const auth      = useAuthStore()

@@ -1,8 +1,8 @@
 <template>
-  <div class="flex flex-col overflow-hidden" style="height: calc(100vh - 60px); background:#f1f5f9">
+  <div class="flex flex-col overflow-hidden" :style="`height: calc(100vh - 60px); background:${isDark ? '#0f172a' : '#f1f5f9'}`">
 
     <!-- Top bar -->
-    <div class="flex items-center gap-2 px-4 py-2 bg-white border-b-2 border-amber-200 shrink-0 flex-wrap shadow-sm">
+    <div class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 border-b-2 border-amber-200 dark:border-slate-700 shrink-0 flex-wrap shadow-sm">
       <router-link to="/sales" class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 shrink-0">
         <ArrowLeftIcon class="w-4 h-4" /> Bills
       </router-link>
@@ -11,11 +11,11 @@
 
       <div class="ml-auto shrink-0 flex items-center gap-1.5">
         <router-link v-if="lastReceiptId" :to="`/sales/${lastReceiptId}`"
-          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors">
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-colors bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 dark:bg-blue-600 dark:text-white dark:border-blue-600 dark:hover:bg-blue-500">
           <PrinterIcon class="w-3.5 h-3.5" /> Last Receipt
         </router-link>
         <button v-if="kbShortcutsEnabled" @click="showKbHelp = !showKbHelp" type="button"
-          class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
+          class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs transition-colors text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-700">
           <QuestionMarkCircleIcon class="w-4 h-4" /><span class="hidden sm:inline">Shortcuts</span>
         </button>
       </div>
@@ -75,10 +75,10 @@
       />
 
       <!-- ── LEFT: Product browser (collapsible) ── -->
-      <div v-show="showProductPanel && isWalkIn" class="flex flex-col flex-1 overflow-hidden bg-white border-r border-gray-200">
+      <div v-show="showProductPanel && isWalkIn" class="flex flex-col flex-1 overflow-hidden bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-700">
 
         <!-- Search + barcode -->
-        <div class="flex gap-2 px-3 py-2.5 shrink-0 bg-white border-b border-gray-200">
+        <div class="flex gap-2 px-3 py-2.5 shrink-0 bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700">
           <div class="relative" style="flex: 0 1 55%;">
             <MagnifyingGlassIcon class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             <input
@@ -86,7 +86,7 @@
               v-model="productGridSearch"
               type="text"
               :placeholder="kbShortcutsEnabled ? 'Search… (F1)' : 'Search products…'"
-              class="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm bg-gray-50 border border-gray-200 text-gray-800 placeholder-gray-400 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+              class="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-slate-600 text-gray-800 dark:text-slate-100 placeholder-gray-400 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
               @input="onSearchInput"
             />
           </div>
@@ -97,7 +97,7 @@
               v-model="barcodeInput"
               type="text"
               :placeholder="kbShortcutsEnabled ? 'Barcode (F2)' : 'Barcode'"
-              class="w-full pl-8 pr-3 py-2.5 rounded-xl text-sm bg-gray-50 border border-gray-200 text-gray-800 placeholder-gray-400 focus:outline-none focus:border-amber-500"
+              class="w-full pl-8 pr-3 py-2.5 rounded-xl text-sm bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-slate-600 text-gray-800 dark:text-slate-100 placeholder-gray-400 focus:outline-none focus:border-amber-500"
               @keyup.enter="scanBarcode"
             />
           </div>
@@ -121,7 +121,7 @@
         </p>
 
         <!-- Product grid -->
-        <div class="flex-1 overflow-y-auto p-3 bg-gray-50">
+        <div class="flex-1 overflow-y-auto p-3 bg-gray-50 dark:bg-slate-900">
 
           <!-- Skeleton loading -->
           <div v-if="loadingProducts" class="grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-2">
@@ -148,7 +148,7 @@
               @click="addProductFromGrid(product)"
               :disabled="isStockTracked(product) && product.stock_quantity < 1 && !(product.open_bottles_remaining_ml > 0)"
               type="button"
-              class="relative flex flex-col rounded-xl border-2 text-left transition-all select-none overflow-hidden group bg-white"
+              class="relative flex flex-col rounded-xl border-2 text-left transition-all select-none overflow-hidden group bg-white dark:bg-slate-800"
               style="box-shadow:0 2px 8px rgba(0,0,0,0.10),0 1px 3px rgba(0,0,0,0.06)"
               :class="isStockTracked(product) && product.stock_quantity < 1 && !(product.open_bottles_remaining_ml > 0)
                 ? 'border-gray-200 opacity-40 cursor-not-allowed'
@@ -209,7 +209,7 @@
               @click="addProductFromGrid(product)"
               :disabled="isStockTracked(product) && product.stock_quantity < 1 && !(product.open_bottles_remaining_ml > 0)"
               type="button"
-              class="relative flex items-center gap-2.5 w-full rounded-xl border-2 text-left transition-all select-none px-2.5 py-2 bg-white shadow-sm"
+              class="relative flex items-center gap-2.5 w-full rounded-xl border-2 text-left transition-all select-none px-2.5 py-2 bg-white dark:bg-slate-800 shadow-sm"
               :class="isStockTracked(product) && product.stock_quantity < 1 && !(product.open_bottles_remaining_ml > 0)
                 ? 'border-gray-100 opacity-40 cursor-not-allowed'
                 : gridFocusIndex === idx
@@ -264,58 +264,70 @@
       </div>
 
       <!-- ── Category sidebar (between grid and cart) ── -->
-      <div v-if="isWalkIn" class="flex flex-col w-[10rem] overflow-y-auto shrink-0 bg-white border-l border-r border-gray-200">
+      <div v-if="isWalkIn" class="flex flex-col w-[10rem] overflow-y-auto shrink-0 border-l border-r"
+           :class="isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200'">
         <!-- Category buttons — 2 per row -->
         <div class="grid grid-cols-2">
           <button
             v-for="(cat, idx) in categoryTabs"
             :key="cat"
             @click="activeCategory = cat; showProductPanel = true"
-            class="flex flex-col items-center justify-center gap-0 p-0 text-center transition-all border-b border-r border-gray-200 relative overflow-hidden"
-            :class="activeCategory === cat
-              ? 'bg-amber-500 text-white'
-              : 'bg-white text-slate-500 hover:bg-amber-50 hover:text-amber-700'"
+            class="flex flex-col items-center justify-center gap-0 p-0 text-center transition-all relative overflow-hidden border-b border-r"
+            :class="[
+              isDark ? 'border-slate-700' : 'border-gray-200',
+              activeCategory === cat
+                ? 'text-white'
+                : isDark ? 'text-slate-400 hover:text-amber-400' : 'text-slate-500 hover:text-amber-700'
+            ]"
           >
             <!-- Icon fills the top portion -->
             <div
               class="w-full flex items-center justify-center pt-3 pb-2 transition-all"
               :style="activeCategory === cat
                 ? 'background:linear-gradient(160deg,#fbbf24 0%,#f59e0b 60%,#d97706 100%)'
-                : 'background:linear-gradient(160deg,#f8fafc 0%,#f1f5f9 100%)'">
+                : isDark
+                  ? 'background:linear-gradient(160deg,#1e293b 0%,#0f172a 100%)'
+                  : 'background:linear-gradient(160deg,#f8fafc 0%,#f1f5f9 100%)'">
               <div class="w-12 h-12 rounded-2xl flex items-center justify-center"
                    :style="activeCategory === cat
                      ? 'background:rgba(255,255,255,0.22);box-shadow:0 2px 8px rgba(0,0,0,0.18),inset 0 1px 0 rgba(255,255,255,0.5)'
-                     : 'background:linear-gradient(145deg,#ffffff,#e2e8f0);box-shadow:3px 3px 8px rgba(0,0,0,0.13),-2px -2px 6px rgba(255,255,255,1)'">
+                     : isDark
+                       ? 'background:linear-gradient(145deg,#1e293b,#334155);box-shadow:3px 3px 8px rgba(0,0,0,0.4),-2px -2px 6px rgba(255,255,255,0.03)'
+                       : 'background:linear-gradient(145deg,#ffffff,#e2e8f0);box-shadow:3px 3px 8px rgba(0,0,0,0.13),-2px -2px 6px rgba(255,255,255,1)'">
                 <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none"
-                     :stroke="activeCategory === cat ? '#7c2d12' : '#475569'"
+                     :stroke="activeCategory === cat ? '#7c2d12' : isDark ? '#94a3b8' : '#475569'"
                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
                      v-html="getCategoryIcon(cat)"></svg>
               </div>
             </div>
             <!-- Label strip -->
             <div class="w-full py-1.5 px-0.5"
-                 :style="activeCategory === cat ? 'background:#f59e0b' : 'background:#f8fafc;border-top:1px solid #e2e8f0'">
+                 :style="activeCategory === cat
+                   ? 'background:#f59e0b'
+                   : isDark
+                     ? 'background:#1e293b;border-top:1px solid #334155'
+                     : 'background:#f8fafc;border-top:1px solid #e2e8f0'">
               <span class="text-[10px] font-bold leading-tight w-full text-center line-clamp-1 tracking-wide uppercase block"
-                    :style="activeCategory === cat ? 'color:#7c2d12' : 'color:#475569'">{{ cat }}</span>
+                    :style="activeCategory === cat ? 'color:#7c2d12' : isDark ? 'color:#94a3b8' : 'color:#475569'">{{ cat }}</span>
             </div>
           </button>
         </div>
       </div>
 
       <!-- ── RIGHT: Order panel ── -->
-      <div v-if="isWalkIn" class="flex flex-col w-[42%] shrink-0 overflow-hidden" style="background:#f8fafc">
+      <div v-if="isWalkIn" class="flex flex-col w-[42%] shrink-0 overflow-hidden" :style="isDark ? 'background:#0f172a' : 'background:#f8fafc'">
 
         <!-- Cart header strip -->
-        <div class="px-3 py-2 shrink-0 flex items-center justify-between bg-white border-b border-gray-200">
+        <div class="px-3 py-2 shrink-0 flex items-center justify-between bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700">
           <div class="flex items-center gap-2">
             <ShoppingCartIcon class="w-4 h-4 text-amber-500" />
-            <span class="text-sm font-bold text-gray-800">Order</span>
+            <span class="text-sm font-bold text-gray-800 dark:text-slate-100">Order</span>
           </div>
-          <span class="text-xs text-gray-400">{{ form.items.filter(i=>i.product_id).length }} items</span>
+          <span class="text-xs text-gray-400 dark:text-slate-500">{{ form.items.filter(i=>i.product_id).length }} items</span>
         </div>
 
         <!-- Table + Customer -->
-        <div class="px-3 pt-3 pb-2 bg-white border-b border-gray-200 shrink-0 space-y-2">
+        <div class="px-3 pt-3 pb-2 bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 shrink-0 space-y-2">
           <!-- Table picker button -->
           <div class="flex gap-2">
             <button
@@ -365,7 +377,7 @@
         </div>
 
         <!-- Bill items (scrollable) -->
-        <div class="flex-1 overflow-y-auto" style="background:#fafbfc">
+        <div class="flex-1 overflow-y-auto" :style="isDark ? 'background:#0f172a' : 'background:#fafbfc'">
           <div v-if="!form.items.length" class="flex flex-col items-center justify-center py-16 text-gray-400">
             <ShoppingCartIcon class="w-14 h-14 opacity-15 mb-3" />
             <p class="text-base font-medium text-gray-400">Tap products to add</p>
@@ -374,16 +386,19 @@
 
           <div v-else>
             <!-- Order summary header -->
-            <div class="flex items-center justify-between px-3 py-2 bg-gray-50 border-b border-gray-100">
-              <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Order · {{ form.items.filter(i => i.product_id).length }} items</span>
-              <span class="text-xs text-gray-400">{{ form.items.filter(i => i.product_id).reduce((s, i) => s + i.quantity, 0) }} qty</span>
+            <div class="flex items-center justify-between px-3 py-2 border-b"
+                 :class="isDark ? 'bg-slate-800 border-slate-700' : 'bg-gray-50 border-gray-100'">
+              <span class="text-xs font-bold uppercase tracking-wider"
+                    :class="isDark ? 'text-slate-400' : 'text-gray-500'">Order · {{ form.items.filter(i => i.product_id).length }} items</span>
+              <span class="text-xs" :class="isDark ? 'text-slate-500' : 'text-gray-400'">{{ form.items.filter(i => i.product_id).reduce((s, i) => s + i.quantity, 0) }} qty</span>
             </div>
 
-            <div class="divide-y divide-gray-100">
+            <div class="divide-y" :class="isDark ? 'divide-slate-700' : 'divide-gray-100'">
               <div
                 v-for="(item, i) in form.items"
                 :key="i"
-                class="px-3 py-1.5 hover:bg-gray-50 transition-colors"
+                class="px-3 py-1.5 transition-colors"
+                :class="isDark ? 'hover:bg-slate-800' : 'hover:bg-gray-50'"
               >
                 <!-- If no product selected yet (manual line) -->
                 <div v-if="!item.product_id" class="space-y-1.5">
@@ -400,7 +415,8 @@
                 <template v-else>
                   <div class="flex items-center gap-2.5">
                     <!-- Thumbnail -->
-                    <div class="w-12 h-12 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-200">
+                    <div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 border"
+                         :class="isDark ? 'bg-slate-700 border-slate-600' : 'bg-gray-100 border-gray-200'">
                       <img v-if="item.product_ref?.image" :src="item.product_ref.image" :alt="item.product_ref?.name" class="w-full h-full object-cover" />
                       <div v-else class="w-full h-full flex items-center justify-center">
                         <ShoppingBagIcon class="w-6 h-6 text-gray-300" />
@@ -419,7 +435,9 @@
                         </p>
                         <div class="flex items-center gap-1">
                           <span class="text-xs text-gray-400">Disc:</span>
-                          <input v-model.number="item.discount" type="number" min="0" class="w-14 px-1.5 py-0.5 rounded border border-gray-200 text-xs text-center focus:outline-none focus:border-amber-400" @input="recalcItem(item)" @wheel.prevent placeholder="0" />
+                          <input v-model.number="item.discount" type="number" min="0" class="w-14 px-1.5 py-0.5 rounded border text-xs text-center focus:outline-none focus:border-amber-400"
+                                 :class="isDark ? 'bg-slate-700 border-slate-600 text-slate-100' : 'border-gray-200'"
+                                 @input="recalcItem(item)" @wheel.prevent placeholder="0" />
                         </div>
                         <label v-if="item.product_ref?.bottle_deposit_required" class="flex items-center gap-1 text-xs text-gray-500 cursor-pointer whitespace-nowrap">
                           <input type="checkbox" v-model="item.empty_bottle_returned" @change="recalcItem(item)" class="rounded text-amber-600" />
@@ -441,7 +459,8 @@
                         min="0.001"
                         step="0.001"
                         :disabled="!!item.open_bottle_id"
-                        class="w-20 h-10 rounded-lg border border-gray-200 text-center text-base font-bold text-gray-900 focus:outline-none focus:border-amber-400 disabled:bg-gray-50 disabled:text-gray-400"
+                        class="w-20 h-10 rounded-lg border text-center text-base font-bold focus:outline-none focus:border-amber-400"
+                        :class="isDark ? 'bg-slate-700 border-slate-600 text-slate-100 disabled:bg-slate-800 disabled:text-slate-500' : 'border-gray-200 text-gray-900 disabled:bg-gray-50 disabled:text-gray-400'"
                         @input="recalcItem(item)"
                         @blur="updateItemQuantity(item)"
                         @click="$event.target.select()"
@@ -512,32 +531,47 @@
 
                     </div>
 
+                    <!-- Kitchen notes toggle -->
+                    <div v-if="item.product_id" class="mt-1.5">
+                      <button
+                        type="button"
+                        @click="item.showKitchenNote = !item.showKitchenNote"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold border transition-colors"
+                        :class="item.showKitchenNote || item.item_notes || item.item_notes_custom
+                          ? 'bg-orange-500 text-white border-orange-500'
+                          : isDark ? 'border-amber-500 text-amber-400 hover:bg-amber-500/10' : 'border-amber-500 text-amber-600 hover:bg-amber-50'"
+                      >🍳 Extra Kitchen Note</button>
+
+                      <div v-if="item.showKitchenNote" class="mt-1.5 flex flex-wrap gap-1">
+                        <button
+                          v-for="note in kitchenNotes" :key="note"
+                          type="button"
+                          @click="toggleKitchenNote(item, note)"
+                          class="px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-colors"
+                          :class="item.item_notes?.includes(note)
+                            ? 'bg-orange-500 text-white border-orange-500'
+                            : isDark ? 'bg-slate-700 text-slate-400 border-slate-600 hover:border-orange-400 hover:text-orange-300' : 'bg-gray-50 text-gray-500 border-gray-200 hover:border-orange-300 hover:text-orange-500'"
+                        >{{ note }}</button>
+                        <input
+                          v-model="item.item_notes_custom"
+                          type="text"
+                          placeholder="+ custom…"
+                          class="px-2 py-0.5 rounded-full text-[11px] border focus:outline-none focus:border-orange-400 w-24"
+                          :class="isDark ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder-slate-500' : 'bg-white border-gray-200 text-gray-700 placeholder-gray-400'"
+                        />
+                      </div>
+                    </div>
+
                   </div>
                 </template>
               </div>
             </div>
           </div>
 
-          <!-- Add manual line -->
-          <div class="px-3 py-2">
-            <button @click="addItem" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-dashed border-gray-200 text-gray-400 hover:border-amber-400 hover:text-amber-500 text-sm font-medium transition-colors">
-              <PlusIcon class="w-4 h-4" /> Add item manually
-            </button>
-          </div>
-
-          <!-- Order notes -->
-          <div class="px-3 pb-3">
-            <textarea
-              v-model="form.notes"
-              rows="2"
-              placeholder="Order notes (e.g. extra sauce, allergies…)"
-              class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:border-amber-400 resize-none"
-            ></textarea>
-          </div>
         </div>
 
         <!-- ── Totals + Payment (pinned) ── -->
-        <div class="shrink-0 bg-white border-t-2 border-amber-400">
+        <div class="shrink-0 bg-white dark:bg-slate-800 border-t-2 border-amber-400">
 
             <!-- Order summary / Total -->
             <div class="px-4 py-3 border-t border-gray-800" style="background:#111827">
@@ -979,15 +1013,20 @@
 
   <!-- Order type toggle — rendered in AppLayout navbar center -->
   <Teleport to="#navbar-center" :disabled="!navbarReady">
-    <div class="flex items-center justify-center gap-1.5 bg-gray-100 rounded-2xl p-1.5 border border-gray-200">
+    <div class="flex items-center justify-center gap-1 rounded-xl p-1 border"
+         :class="isDark ? 'bg-slate-800 border-slate-600' : 'bg-gray-100 border-gray-300'">
       <button @click="form.order_type = 'dine_in'" type="button"
-        class="flex items-center justify-center gap-2.5 px-14 py-3 rounded-xl text-base font-bold transition-all"
-        :class="form.order_type === 'dine_in' ? 'bg-amber-500 text-white shadow-md' : 'text-gray-500 hover:text-gray-700'">
+        class="flex items-center gap-1.5 px-7 py-1.5 rounded-lg text-xs font-bold transition-all"
+        :class="form.order_type === 'dine_in'
+          ? 'bg-amber-500 text-white shadow-sm'
+          : isDark ? 'text-slate-400 hover:text-white' : 'text-gray-500 hover:text-gray-700'">
         🍽️ Dine-in
       </button>
       <button @click="form.order_type = 'takeaway'" type="button"
-        class="flex items-center justify-center gap-2.5 px-14 py-3 rounded-xl text-base font-bold transition-all"
-        :class="form.order_type === 'takeaway' ? 'bg-blue-500 text-white shadow-md' : 'text-gray-500 hover:text-gray-700'">
+        class="flex items-center gap-1.5 px-7 py-1.5 rounded-lg text-xs font-bold transition-all"
+        :class="form.order_type === 'takeaway'
+          ? 'bg-blue-500 text-white shadow-sm'
+          : isDark ? 'text-slate-400 hover:text-white' : 'text-gray-500 hover:text-gray-700'">
         🛍️ Take Away
       </button>
     </div>
@@ -999,6 +1038,7 @@
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import axios from 'axios'
+import { useUiStore } from '@/stores/ui'
 import { useCacheStore } from '@/stores/cache'
 import DineInOrder from '@/components/DineInOrder.vue'
 import DineInFloor from '@/components/DineInFloor.vue'
@@ -1012,6 +1052,8 @@ import {
 
 const router = useRouter()
 const route  = useRoute()
+const ui     = useUiStore()
+const isDark = computed(() => ui.darkMode)
 const navbarReady = ref(false)
 const cache  = useCacheStore()
 
@@ -1395,7 +1437,7 @@ function newItem() {
     empty_bottle_returned: false, bottle_deposit_amount: 0, serving_ml: 0,
     open_bottle_id: null, open_bottle_ref: null,
     product_ref: null, _lineTotal: 0,
-    item_notes: '', item_notes_custom: '', selected_shot_variant: null,
+    item_notes: '', item_notes_custom: '', selected_shot_variant: null, showKitchenNote: false,
   }
 }
 
@@ -1569,6 +1611,7 @@ async function loadDraft(draft) {
         _lineTotal:             0,
         item_notes:             si.item_notes || '',
         item_notes_custom:      '',
+        showKitchenNote:        !!si.item_notes,
       }
     })
     form.items.forEach(recalcItem)

@@ -120,9 +120,9 @@
     <div v-if="!isCashier" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
       <!-- Revenue trend -->
-      <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+      <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700 overflow-hidden">
         <div class="px-4 pt-4 pb-3 flex items-center justify-between"
-             style="background: linear-gradient(90deg,#fffbeb,#fff7ed)">
+             :style="isDark ? 'background: linear-gradient(90deg,#1e293b,#1e3a5f)' : 'background: linear-gradient(90deg,#fffbeb,#fff7ed)'">
           <div>
             <h3 class="font-bold text-gray-800 text-sm">Revenue Trend</h3>
             <p class="text-xs text-gray-400">Last 30 days — revenue & bill count</p>
@@ -137,8 +137,8 @@
       </div>
 
       <!-- Fast moving items -->
-      <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden flex flex-col">
-        <div class="px-4 pt-4 pb-3" style="background: linear-gradient(90deg,#ecfdf5,#f0fdf4)">
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700 overflow-hidden flex flex-col">
+        <div class="px-4 pt-4 pb-3" :style="isDark ? 'background: linear-gradient(90deg,#1e293b,#0f2d1e)' : 'background: linear-gradient(90deg,#ecfdf5,#f0fdf4)'">
           <h3 class="font-bold text-gray-800 text-sm">Fast Moving Items</h3>
           <p class="text-xs text-gray-400">This month · sorted by qty sold</p>
         </div>
@@ -159,7 +159,7 @@
               <div class="flex-1 min-w-0">
                 <p class="text-xs font-semibold text-gray-800 truncate">{{ p.name }}</p>
                 <div class="mt-1 flex items-center gap-1.5">
-                  <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:#f3f4f6">
+                  <div class="flex-1 h-1.5 rounded-full overflow-hidden" :style="isDark ? 'background:#334155' : 'background:#f3f4f6'">
                     <div class="h-full rounded-full transition-all"
                          style="background: linear-gradient(90deg,#f59e0b,#ea580c)"
                          :style="{ width: (Number(p.total_sold) / maxTopSold * 100) + '%' }"></div>
@@ -175,9 +175,9 @@
     </div>
 
     <!-- ── Row 3: Recent bills ── -->
-    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700 overflow-hidden">
       <div class="px-4 pt-4 pb-3 flex items-center justify-between"
-           style="background: linear-gradient(90deg,#fafafa,#fff8f0)">
+           :style="isDark ? 'background: linear-gradient(90deg,#1e293b,#1e3a2f)' : 'background: linear-gradient(90deg,#fafafa,#fff8f0)'">
         <h3 class="font-bold text-gray-800 text-sm flex items-center gap-2">
           <span class="w-3 h-3 rounded-full" style="background:linear-gradient(135deg,#f59e0b,#ea580c)"></span>
           Recent Bills
@@ -198,9 +198,9 @@
               <th class="text-center py-2 font-semibold">Bill</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-orange-50">
+          <tbody class="divide-y divide-orange-50 dark:divide-slate-700">
             <tr v-for="(sale, idx) in data.recent_sales" :key="sale.id"
-                class="transition-colors hover:bg-orange-50 group">
+                class="transition-colors hover:bg-orange-50 dark:hover:bg-slate-700 group">
               <!-- Row number -->
               <td class="py-2.5 pr-3 text-xs text-gray-300 font-medium">{{ idx + 1 }}</td>
 
@@ -274,8 +274,8 @@
     </div>
 
     <!-- ── Row 5: Low stock ── -->
-    <div v-if="data.low_stock?.length" class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
-      <div class="px-4 pt-4 pb-3" style="background: linear-gradient(90deg,#fff1f2,#fff)">
+    <div v-if="data.low_stock?.length" class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700 overflow-hidden">
+      <div class="px-4 pt-4 pb-3" :style="isDark ? 'background: linear-gradient(90deg,#2d1515,#1e293b)' : 'background: linear-gradient(90deg,#fff1f2,#fff)'">
         <h3 class="font-bold text-red-700 text-sm flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0"></span>
           Low Stock Alerts ({{ data.low_stock.length }})
@@ -316,6 +316,7 @@ import { ref, computed, defineComponent, h } from 'vue'
 import axios from 'axios'
 import { onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
+import { useUiStore } from '@/stores/ui'
 import { ShoppingCartIcon, SparklesIcon } from '@heroicons/vue/24/outline'
 import { Line, Bar, Doughnut } from 'vue-chartjs'
 import {
@@ -349,6 +350,8 @@ const ChartEmpty = defineComponent({
 
 // ── Auth ──────────────────────────────────────────────
 const auth      = useAuthStore()
+const ui        = useUiStore()
+const isDark    = computed(() => ui.darkMode)
 const isCashier = computed(() => auth.user?.role === 'cashier')
 
 // ── Data ──────────────────────────────────────────────

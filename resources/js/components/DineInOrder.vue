@@ -1,11 +1,11 @@
 <template>
-  <div class="flex flex-1 overflow-hidden min-w-0" style="background:#f1f5f9">
+  <div class="flex flex-1 overflow-hidden min-w-0" :style="isDark ? 'background:#0f172a' : 'background:#f1f5f9'">
 
     <!-- ── LEFT: Menu ── -->
     <div class="flex flex-col flex-1 min-w-0 overflow-hidden">
 
       <!-- Table bar + search -->
-      <div class="flex items-center gap-3 px-4 py-2.5 bg-white border-b border-gray-200 shrink-0 shadow-sm">
+      <div class="flex items-center gap-3 px-4 py-2.5 bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 shrink-0 shadow-sm">
         <button @click="$emit('back')" type="button"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors shrink-0">
           <ArrowLeftIcon class="w-4 h-4" /> Tables
@@ -25,7 +25,7 @@
       </div>
 
       <!-- Category pills -->
-      <div class="flex gap-2 px-4 py-2 bg-white border-b border-gray-200 overflow-x-auto shrink-0">
+      <div class="flex gap-2 px-4 py-2 bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 overflow-x-auto shrink-0">
         <button v-for="cat in categories" :key="cat" @click="activeCategory = cat" type="button"
           class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors"
           :class="activeCategory === cat ? 'bg-amber-500 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'">
@@ -46,7 +46,7 @@
             v-for="p in menu" :key="p.id" type="button"
             @click="addProduct(p)"
             :disabled="isOutOfStock(p)"
-            class="relative flex flex-col text-left rounded-2xl overflow-hidden bg-white border-2 shadow-sm transition-all select-none"
+            class="relative flex flex-col text-left rounded-2xl overflow-hidden bg-white dark:bg-slate-800 border-2 shadow-sm transition-all select-none"
             :class="isOutOfStock(p)
               ? 'border-gray-100 opacity-40 cursor-not-allowed'
               : qtyOf(p.id) > 0
@@ -78,10 +78,13 @@
     </div>
 
     <!-- ── RIGHT: Table order ── -->
-    <div class="flex flex-col w-[36rem] max-w-[48%] shrink-0 bg-white border-l border-gray-200 overflow-hidden">
+    <div class="flex flex-col w-[36rem] max-w-[48%] shrink-0 border-l overflow-hidden"
+         :class="isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200'">
 
       <!-- Header -->
-      <div class="px-4 py-3 border-b border-gray-200 shrink-0" style="background:linear-gradient(135deg,#fffbeb,#fef3c7)">
+      <div class="px-4 py-3 border-b shrink-0"
+           :class="isDark ? 'border-slate-700' : 'border-gray-200'"
+           :style="isDark ? 'background:linear-gradient(135deg,#1e293b,#1e3a5f)' : 'background:linear-gradient(135deg,#fffbeb,#fef3c7)'">
         <div class="flex items-center justify-between">
           <div>
             <p class="text-xs font-semibold text-amber-600 uppercase tracking-wide">Dine-in order</p>
@@ -108,13 +111,15 @@
             <span class="opacity-80">·</span>
             <span>{{ overCapacity ? `${guests - capacity} over` : `${seatsLeft} free` }}</span>
           </div>
-          <div class="flex items-center gap-1 bg-white rounded-lg border border-amber-200 px-1">
+          <div class="flex items-center gap-1 rounded-lg border border-amber-200 px-1"
+               :class="isDark ? 'bg-slate-700' : 'bg-white'">
             <button @click="guests = Math.max(1, guests - 1)" type="button" class="w-6 h-7 text-gray-500 hover:text-amber-600 font-bold">−</button>
             <span class="text-xs font-bold text-gray-700 w-14 text-center">{{ guests }} guest{{ guests === 1 ? '' : 's' }}</span>
             <button @click="guests++" type="button" class="w-6 h-7 text-gray-500 hover:text-amber-600 font-bold">+</button>
           </div>
           <select v-if="waiters.length" v-model="waiterId" :disabled="isWaiterUser"
-            class="flex-1 min-w-[8rem] px-2 py-1.5 rounded-lg border border-amber-200 bg-white text-xs font-medium text-gray-700 focus:outline-none focus:border-amber-500 disabled:bg-amber-50 disabled:text-amber-800">
+            :class="isDark ? 'bg-slate-700 text-slate-200 disabled:bg-slate-600' : 'bg-white text-gray-700 disabled:bg-amber-50 disabled:text-amber-800'"
+            class="flex-1 min-w-[8rem] px-2 py-1.5 rounded-lg border border-amber-200 text-xs font-medium focus:outline-none focus:border-amber-500">
             <option value="">Assign waiter…</option>
             <option v-for="w in waiters" :key="w.id" :value="w.id">{{ w.name }}</option>
           </select>
@@ -129,7 +134,8 @@
         </div>
 
         <div v-for="(item, idx) in items" :key="item.product_id"
-          class="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2">
+          class="rounded-xl border px-3 py-2"
+          :class="isDark ? 'border-slate-700 bg-slate-800' : 'border-gray-200 bg-gray-50'">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <p class="text-sm font-semibold text-gray-800 leading-tight">{{ item.name }}</p>
@@ -142,7 +148,8 @@
           </div>
           <div class="flex items-center justify-between mt-2">
             <div class="flex items-center gap-2">
-              <div class="flex items-center gap-1 bg-white rounded-lg border border-gray-200">
+              <div class="flex items-center gap-1 rounded-lg border"
+                   :class="isDark ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-200'">
                 <button @click="changeQty(item, -1)" type="button" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-red-500">
                   <MinusIcon class="w-4 h-4" />
                 </button>
@@ -188,21 +195,25 @@
       </div>
 
       <!-- Totals + actions -->
-      <div class="shrink-0 border-t-2 border-amber-200 bg-white px-4 py-3 space-y-2">
+      <div class="shrink-0 border-t-2 border-amber-200 px-4 py-3 space-y-2"
+           :class="isDark ? 'bg-slate-800' : 'bg-white'">
         <div class="grid grid-cols-3 gap-2 text-xs text-gray-500 font-semibold">
           <label class="flex flex-col gap-1">Service %
             <input v-model.number="servicePct" type="number" min="0" max="100" @wheel.prevent
-              class="px-2 py-1.5 rounded-md border border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-amber-500" />
+              class="px-2 py-1.5 rounded-md border text-sm focus:outline-none focus:border-amber-500"
+              :class="isDark ? 'bg-slate-700 border-slate-600 text-slate-100' : 'border-gray-200 text-gray-800'" />
           </label>
           <label class="flex flex-col gap-1">Tax
-            <select v-model="taxId" class="px-2 py-1.5 rounded-md border border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-amber-500">
+            <select v-model="taxId" class="px-2 py-1.5 rounded-md border text-sm focus:outline-none focus:border-amber-500"
+                    :class="isDark ? 'bg-slate-700 border-slate-600 text-slate-100' : 'border-gray-200 text-gray-800'">
               <option value="">None</option>
               <option v-for="t in taxes" :key="t.id" :value="t.id">{{ t.name }} ({{ t.rate }}%)</option>
             </select>
           </label>
           <label class="flex flex-col gap-1">Discount
             <input v-model.number="discount" type="number" min="0" @wheel.prevent
-              class="px-2 py-1.5 rounded-md border border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-amber-500" />
+              class="px-2 py-1.5 rounded-md border text-sm focus:outline-none focus:border-amber-500"
+              :class="isDark ? 'bg-slate-700 border-slate-600 text-slate-100' : 'border-gray-200 text-gray-800'" />
           </label>
         </div>
 
@@ -251,8 +262,10 @@
 
     <!-- ── Payment modal ── -->
     <div v-if="showPayment" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @click.self="showPayment = false">
-      <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl">
-        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between rounded-t-2xl">
+      <div class="w-full max-w-sm rounded-2xl shadow-2xl"
+           :class="isDark ? 'bg-slate-800 border border-slate-700' : 'bg-white'">
+        <div class="px-5 py-4 border-b flex items-center justify-between rounded-t-2xl"
+             :class="isDark ? 'border-slate-700' : 'border-gray-100'">
           <div>
             <h3 class="text-base font-bold text-gray-900">Pay {{ tableLabel }}</h3>
             <p class="text-xs text-gray-400">Total LKR {{ lkr(total) }}</p>
@@ -332,7 +345,8 @@
   <!-- ── Cancel Bill Confirm ── -->
   <Teleport to="body">
     <div v-if="showCancelConfirm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div class="bg-white rounded-2xl shadow-2xl w-80 p-6 mx-4">
+      <div class="rounded-2xl shadow-2xl w-80 p-6 mx-4"
+           :class="isDark ? 'bg-slate-800 border border-slate-700' : 'bg-white'">
         <div class="flex flex-col items-center text-center gap-3">
           <div class="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center text-2xl">🗑️</div>
           <div>
@@ -360,9 +374,11 @@
 
   <!-- ── Table Switch Modal ── -->
   <Teleport to="body">
-    <div v-if="showTableSwitch" class="fixed inset-0 z-50 flex flex-col bg-white">
+    <div v-if="showTableSwitch" class="fixed inset-0 z-50 flex flex-col"
+         :class="isDark ? 'bg-slate-900' : 'bg-white'">
       <!-- Header -->
-      <div class="flex items-center gap-3 px-4 py-2 bg-white border-b-2 border-amber-200 shrink-0 shadow-sm flex-wrap">
+      <div class="flex items-center gap-3 px-4 py-2 border-b-2 border-amber-200 shrink-0 shadow-sm flex-wrap"
+           :class="isDark ? 'bg-slate-800' : 'bg-white'">
         <button @click="showTableSwitch = false" type="button"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200">
           <ArrowLeftIcon class="w-4 h-4" /> Cancel
@@ -383,11 +399,12 @@
           <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-purple-400 inline-block"></span>Reserved</span>
         </div>
       </div>
-      <div class="px-5 py-2 bg-amber-50 border-b border-amber-200 shrink-0 text-xs text-amber-700 font-semibold">
+      <div class="px-5 py-2 border-b shrink-0 text-xs font-semibold"
+           :class="isDark ? 'bg-slate-800 border-slate-700 text-amber-400' : 'bg-amber-50 border-amber-200 text-amber-700'">
         Currently on: <strong>{{ tableLabel }}</strong> — order will be held automatically before switching
       </div>
       <!-- Floor canvas -->
-      <div class="flex-1 overflow-auto p-4" style="background:#f1f5f9">
+      <div class="flex-1 overflow-auto p-4" :style="isDark ? 'background:#0f172a' : 'background:#f1f5f9'">
         <div v-if="floorLoading" class="flex items-center justify-center h-full text-gray-400">
           <ArrowPathIcon class="w-6 h-6 animate-spin mr-2" /> Loading floor plan…
         </div>
@@ -438,6 +455,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import axios from 'axios'
+import { useUiStore } from '@/stores/ui'
 import {
   ArrowLeftIcon, ArrowPathIcon, ExclamationTriangleIcon, MagnifyingGlassIcon,
   MinusIcon, PlusIcon, TrashIcon, UsersIcon, ArrowsRightLeftIcon,
@@ -454,6 +472,9 @@ const props = defineProps({
   loadingProducts: { type: Boolean, default: false },
 })
 const emit = defineEmits(['back', 'saved', 'printed', 'paid', 'kot-sent', 'switch-table'])
+
+const ui     = useUiStore()
+const isDark = computed(() => ui.darkMode)
 
 const {
   items, saleId, invoiceNumber, loadingOrder, saving, sendingKot, error,

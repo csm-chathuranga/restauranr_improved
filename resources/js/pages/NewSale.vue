@@ -1,15 +1,15 @@
 <template>
-  <div class="flex flex-col overflow-hidden new-sale-root" style="background:#f1f5f9">
+  <div class="flex flex-col overflow-hidden new-sale-root" :style="isDark ? 'background:#0f172a' : 'background:#f1f5f9'">
 
     <!-- Top bar -->
-    <div class="flex items-center gap-2 px-4 py-2 bg-white border-b-2 border-amber-200 shrink-0 flex-wrap shadow-sm">
+    <div class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 border-b-2 border-amber-200 dark:border-slate-700 shrink-0 flex-wrap shadow-sm">
       <router-link to="/sales" class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 shrink-0">
         <ArrowLeftIcon class="w-4 h-4" /> Bills
       </router-link>
       <span class="text-gray-300 shrink-0">/</span>
       <h2 class="text-sm font-semibold text-gray-800 shrink-0">New Bill</h2>
       <button v-if="kbShortcutsEnabled" @click="showKbHelp = !showKbHelp" type="button" title="Keyboard shortcuts (?)"
-        class="ml-auto shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
+        class="ml-auto shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs transition-colors text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-700">
         <QuestionMarkCircleIcon class="w-4 h-4" /><span class="hidden sm:inline">Shortcuts</span>
       </button>
 
@@ -45,7 +45,7 @@
     </div>
 
     <!-- Mobile tab switcher -->
-    <div class="flex md:hidden shrink-0 border-b border-gray-200 bg-white">
+    <div class="flex md:hidden shrink-0 border-b border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800">
       <button @click="mobileTab = 'products'"
         :class="mobileTab === 'products' ? 'border-b-2 border-amber-500 text-amber-600 font-semibold' : 'text-gray-500'"
         class="flex-1 py-2.5 text-sm text-center transition-colors">
@@ -63,7 +63,7 @@
     <div class="flex flex-1 overflow-hidden">
 
       <!-- ── LEFT: Product browser ── -->
-      <div class="flex flex-col overflow-hidden bg-white border-r border-gray-200"
+      <div class="flex flex-col overflow-hidden bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-700"
         :class="mobileTab === 'products' ? 'flex w-full md:w-[64%] xl:w-[67%]' : 'hidden md:flex md:w-[64%] xl:w-[67%]'">
 
         <!-- Search + barcode -->
@@ -96,7 +96,7 @@
         </div>
 
         <!-- Category tabs -->
-        <div class="flex gap-1.5 px-3 py-2 overflow-x-auto border-b-2 border-amber-100 shrink-0" style="background:#fffbf5">
+        <div class="flex gap-1.5 px-3 py-2 overflow-x-auto border-b-2 border-amber-100 dark:border-slate-700 shrink-0" :style="isDark ? 'background:#1e293b' : 'background:#fffbf5'">
           <button
             v-for="cat in categoryTabs"
             :key="cat"
@@ -166,7 +166,7 @@
 
       <!-- ── RIGHT: Bill + Payment ── -->
       <div class="flex flex-col overflow-hidden"
-        style="background:#f8fafc"
+        :style="isDark ? 'background:#0f172a' : 'background:#f8fafc'"
         :class="mobileTab === 'bill' ? 'flex w-full md:w-[36%] xl:w-[33%]' : 'hidden md:flex md:w-[36%] xl:w-[33%]'">
 
         <!-- Cart header strip -->
@@ -179,7 +179,7 @@
         </div>
 
         <!-- Order type tabs -->
-        <div class="flex gap-0 shrink-0 border-b border-gray-200 bg-white">
+        <div class="flex gap-0 shrink-0 border-b border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800">
           <button v-for="ot in orderTypes" :key="ot.value"
             @click="form.order_type = ot.value"
             class="flex-1 py-1.5 text-xs font-semibold transition-colors border-b-2"
@@ -190,7 +190,7 @@
         </div>
 
         <!-- Table + Customer -->
-        <div class="px-3 py-2.5 bg-white border-b border-gray-200 shrink-0 space-y-2">
+        <div class="px-3 py-2.5 bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 shrink-0 space-y-2">
           <div class="grid grid-cols-2 gap-2">
             <div v-if="form.order_type === 'dine_in'">
               <label class="text-xs font-medium text-gray-500 mb-1 block">Table</label>
@@ -283,7 +283,7 @@
         </div>
 
         <!-- Bill items (scrollable) -->
-        <div class="flex-1 overflow-y-auto" style="background:#fafbfc">
+        <div class="flex-1 overflow-y-auto" :style="isDark ? 'background:#0f172a' : 'background:#fafbfc'">
           <div v-if="form.items.some(i => i.product_id)" class="flex justify-end px-3 py-1.5 border-b border-gray-100">
             <button @click="clearCart" type="button"
               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors border border-red-200">
@@ -423,7 +423,7 @@
         </div>
 
         <!-- ── Totals + Payment (pinned bottom) ── -->
-        <div class="shrink-0 border-t-2 border-amber-400 bg-white">
+        <div class="shrink-0 border-t-2 border-amber-400 bg-white dark:bg-slate-800">
 
           <!-- Total row (always visible) + collapsible detail -->
           <div class="border-b border-gray-100">
@@ -912,6 +912,7 @@
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import axios from 'axios'
+import { useUiStore } from '@/stores/ui'
 import { useCacheStore } from '@/stores/cache'
 import {
   ArrowLeftIcon, PlusIcon, XMarkIcon, TrashIcon,
@@ -923,6 +924,8 @@ import {
 const router = useRouter()
 const route  = useRoute()
 const cache  = useCacheStore()
+const ui     = useUiStore()
+const isDark = computed(() => ui.darkMode)
 
 // ── Data ──────────────────────────────────────────────
 const products        = ref([])
