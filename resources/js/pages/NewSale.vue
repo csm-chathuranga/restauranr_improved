@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col overflow-hidden" style="height: calc(100vh - 60px); background:#f1f5f9">
+  <div class="flex flex-col overflow-hidden new-sale-root" style="background:#f1f5f9">
 
     <!-- Top bar -->
     <div class="flex items-center gap-2 px-4 py-2 bg-white border-b-2 border-amber-200 shrink-0 flex-wrap shadow-sm">
@@ -44,11 +44,27 @@
       </div>
     </div>
 
+    <!-- Mobile tab switcher -->
+    <div class="flex md:hidden shrink-0 border-b border-gray-200 bg-white">
+      <button @click="mobileTab = 'products'"
+        :class="mobileTab === 'products' ? 'border-b-2 border-amber-500 text-amber-600 font-semibold' : 'text-gray-500'"
+        class="flex-1 py-2.5 text-sm text-center transition-colors">
+        Products
+      </button>
+      <button @click="mobileTab = 'bill'"
+        :class="mobileTab === 'bill' ? 'border-b-2 border-amber-500 text-amber-600 font-semibold' : 'text-gray-500'"
+        class="flex-1 py-2.5 text-sm text-center transition-colors relative">
+        Bill
+        <span v-if="form.items.filter(i=>i.product_id).length" class="ml-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-500 text-white text-[10px] font-bold">{{ form.items.filter(i=>i.product_id).length }}</span>
+      </button>
+    </div>
+
     <!-- Main 2-panel layout -->
     <div class="flex flex-1 overflow-hidden">
 
       <!-- ── LEFT: Product browser ── -->
-      <div class="flex flex-col w-[64%] xl:w-[67%] overflow-hidden bg-white border-r border-gray-200">
+      <div class="flex flex-col overflow-hidden bg-white border-r border-gray-200"
+        :class="mobileTab === 'products' ? 'flex w-full md:w-[64%] xl:w-[67%]' : 'hidden md:flex md:w-[64%] xl:w-[67%]'">
 
         <!-- Search + barcode -->
         <div class="flex gap-2 px-3 py-2 border-b border-gray-100 shrink-0">
@@ -149,7 +165,9 @@
       </div>
 
       <!-- ── RIGHT: Bill + Payment ── -->
-      <div class="flex flex-col w-[36%] xl:w-[33%] overflow-hidden" style="background:#f8fafc">
+      <div class="flex flex-col overflow-hidden"
+        style="background:#f8fafc"
+        :class="mobileTab === 'bill' ? 'flex w-full md:w-[36%] xl:w-[33%]' : 'hidden md:flex md:w-[36%] xl:w-[33%]'">
 
         <!-- Cart header strip -->
         <div class="px-3 py-2 shrink-0 flex items-center justify-between" style="background:linear-gradient(135deg,#1e3a5f,#1e4d7b)">
@@ -916,6 +934,7 @@ const draftBills      = ref([])
 const loadingDraft    = ref(false)
 const refreshingDrafts = ref(false)
 const activeDraftId   = ref(null)
+const mobileTab       = ref('products')
 
 const orderTypes = [
   { value: 'dine_in',   label: 'Dine-in' },
@@ -1728,3 +1747,16 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', handleKeydown)
 })
 </script>
+
+<style scoped>
+/* Desktop: subtract the 60px top header */
+.new-sale-root {
+  height: calc(100vh - 60px);
+}
+/* Mobile: subtract the smaller header (~52px) + tab bar (~42px) */
+@media (max-width: 767px) {
+  .new-sale-root {
+    height: calc(100dvh - 52px - 42px);
+  }
+}
+</style>

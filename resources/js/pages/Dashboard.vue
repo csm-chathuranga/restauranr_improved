@@ -25,7 +25,7 @@
 
     <!-- ── KPI cards ── -->
     <div v-if="!isCashier" class="flex items-center gap-3">
-      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 flex-1">
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 flex-1 min-w-0">
 
         <!-- Today Revenue -->
         <div class="rounded-2xl shadow-md px-4 py-3 flex flex-col gap-1 text-white relative overflow-hidden"
@@ -107,9 +107,9 @@
 
       </div>
 
-      <!-- New Bill CTA -->
+      <!-- New Bill CTA (hidden on mobile to save space) -->
       <router-link to="/sales/new"
-        class="flex flex-col items-center justify-center gap-2 text-white rounded-2xl px-7 shadow-lg shrink-0 font-bold text-base whitespace-nowrap self-stretch new-bill-btn"
+        class="hidden md:flex flex-col items-center justify-center gap-2 text-white rounded-2xl px-7 shadow-lg shrink-0 font-bold text-base whitespace-nowrap self-stretch new-bill-btn"
         style="background: linear-gradient(160deg,#fbbf24 0%,#f97316 50%,#c2410c 100%)">
         <ShoppingCartIcon class="w-8 h-8" />
         New Bill

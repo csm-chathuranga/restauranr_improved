@@ -1,19 +1,70 @@
 <template>
   <div class="space-y-4">
-    <div class="flex items-center justify-between">
-      <div class="flex gap-3">
-        <input v-model="search" type="search" placeholder="PO number…" class="form-input w-44" @input="debouncedFetch" />
-        <select v-model="supplierFilter" class="form-input w-44" @change="fetch">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+      <div class="flex flex-wrap gap-2">
+        <input v-model="search" type="search" placeholder="PO number…" class="form-input flex-1 min-w-0 sm:w-40" @input="debouncedFetch" />
+        <select v-model="supplierFilter" class="form-input flex-1 min-w-0 sm:w-40" @change="fetch">
           <option value="">All suppliers</option>
           <option v-for="s in suppliers" :key="s.id" :value="s.id">{{ s.name }}</option>
         </select>
       </div>
-      <router-link to="/purchases/new" class="btn-primary flex items-center gap-2">
+      <router-link to="/purchases/new" class="btn-primary flex items-center gap-2 shrink-0">
         <PlusIcon class="w-4 h-4" /> New Purchase
       </router-link>
     </div>
 
-    <div class="card p-0 overflow-hidden">
+    <!-- Mobile tiles -->
+    <div class="md:hidden space-y-3">
+      <div v-if="!purchases.data?.length" class="text-center py-12 text-gray-400">No purchases</div>
+      <div v-for="p in purchases.data" :key="p.id"
+        class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="font-mono text-xs font-bold text-gray-700">{{ p.purchase_number }}</p>
+              <p class="text-xs text-gray-500">{{ p.supplier?.name }}</p>
+              <p class="text-xs text-gray-400">{{ new Date(p.purchased_at).toLocaleDateString() }}</p>
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <span class="font-bold text-amber-700 text-sm">LKR {{ Number(p.total).toLocaleString() }}</span>
+              <span :class="statusClass(p.status)" class="badge capitalize text-xs">{{ statusLabel(p.status) }}</span>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button v-if="!['received','completed','cancelled'].includes(p.status)"
+              @click="openStatusModal(p)"
+              class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-white hover:bg-amber-600">
+              <AdjustmentsHorizontalIcon class="w-3.5 h-3.5" /> Update Status
+            </button>
+            <button @click="del(p)" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold bg-red-500 text-white hover:bg-red-600">
+              <TrashIcon class="w-3.5 h-3.5" /> Delete
+            </button>
+          </div>
+          <button @click="toggleExpand(p)" class="w-full text-xs text-amber-600 hover:underline text-left pt-1">
+            {{ expandedId === p.id ? '▲ Hide items' : '▼ Show items' }}
+          </button>
+        </div>
+        <div v-if="expandedId === p.id" class="border-t border-amber-100 bg-amber-50/50 px-4 py-3">
+          <div v-if="loadingItems" class="text-xs text-gray-400 flex items-center gap-1">
+            <ArrowPathIcon class="w-3.5 h-3.5 animate-spin" /> Loading…
+          </div>
+          <div v-else-if="!(expandedItems[p.id]?.length)" class="text-xs text-gray-400">No items</div>
+          <div v-else class="space-y-1.5">
+            <div v-for="item in expandedItems[p.id]" :key="item.id" class="flex justify-between text-xs">
+              <span class="text-gray-700 font-medium">{{ item.product?.name ?? '—' }}</span>
+              <span class="text-gray-500">×{{ item.quantity }} · <span class="font-semibold text-amber-700">LKR {{ Number(item.total).toLocaleString() }}</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-between items-center text-xs text-gray-500 pt-1">
+        <span>{{ purchases.total ?? 0 }} records</span>
+        <Pagination :page="page" :last-page="purchases.last_page ?? 1" @change="p => { page = p; fetch() }" />
+      </div>
+    </div>
+
+    <!-- Desktop table -->
+    <div class="hidden md:block card p-0 overflow-hidden">
       <table class="w-full">
         <thead class="bg-gray-50 border-b">
           <tr>

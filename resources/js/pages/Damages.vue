@@ -62,7 +62,38 @@
       </div>
     </div>
 
-    <div class="card p-0 overflow-hidden">
+    <!-- Mobile tiles -->
+    <div class="md:hidden space-y-3">
+      <div v-if="!damages.data?.length" class="text-center py-12 text-gray-400">No damage reports yet</div>
+      <div v-for="d in damages.data" :key="d.id"
+        class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="font-mono text-xs text-gray-500">{{ d.reference_number }}</p>
+            <p class="font-semibold text-gray-800">{{ d.product?.name }}</p>
+          </div>
+          <span :class="statusBadge(d.status)" class="badge capitalize text-xs shrink-0">{{ d.status.replace('_', ' ') }}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-gray-600">
+          <span><span class="text-gray-400">Qty:</span> {{ d.quantity }}</span>
+          <span><span class="text-gray-400">Reason:</span> {{ d.reason }}</span>
+          <span><span class="text-gray-400">Staff:</span> {{ d.staff_name || '—' }}</span>
+          <span><span class="text-gray-400">Loss:</span> <strong class="text-red-600">LKR {{ Number(d.estimated_loss).toLocaleString() }}</strong></span>
+          <span class="col-span-2 text-gray-400">{{ formatDate(d.occurred_at) }}</span>
+        </div>
+        <button @click="openEdit(d)"
+          class="w-full inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold bg-blue-500 text-white hover:bg-blue-600">
+          Edit
+        </button>
+      </div>
+      <div class="flex justify-between items-center text-xs text-gray-500 pt-1">
+        <span>{{ damages.from || 0 }}–{{ damages.to || 0 }} of {{ damages.total || 0 }}</span>
+        <Pagination :page="page" :last-page="damages.last_page || 1" @change="p => { page = p; reload() }" />
+      </div>
+    </div>
+
+    <!-- Desktop table -->
+    <div class="hidden md:block card p-0 overflow-hidden">
       <table class="w-full">
         <thead class="bg-gray-50 border-b">
           <tr>

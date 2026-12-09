@@ -1,13 +1,44 @@
 <template>
   <div class="space-y-4">
-    <div class="flex items-center justify-between">
-      <input v-model="search" type="search" placeholder="Search suppliers…" class="form-input w-64" @input="debouncedFetch" />
-      <button @click="openCreate" class="btn-primary flex items-center gap-2">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+      <input v-model="search" type="search" placeholder="Search suppliers…" class="form-input w-full sm:w-64" @input="debouncedFetch" />
+      <button @click="openCreate" class="btn-primary flex items-center gap-2 shrink-0">
         <PlusIcon class="w-4 h-4" /> Add Supplier
       </button>
     </div>
 
-    <div class="card p-0 overflow-hidden">
+    <!-- Mobile tiles -->
+    <div class="md:hidden space-y-3">
+      <div v-if="!suppliers.data?.length" class="text-center py-12 text-gray-400">No suppliers</div>
+      <div v-for="s in suppliers.data" :key="s.id"
+        class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="font-semibold text-gray-800">{{ s.name }}</p>
+            <p class="text-xs text-gray-500">{{ s.company || '—' }}</p>
+          </div>
+          <span :class="s.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'" class="badge text-xs shrink-0">
+            {{ s.is_active ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+        <div class="text-xs text-gray-500 space-y-0.5">
+          <p v-if="s.phone">📞 {{ s.phone }}</p>
+          <p v-if="s.email">✉️ {{ s.email }}</p>
+          <p>{{ s.products_count }} product{{ s.products_count !== 1 ? 's' : '' }}</p>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button @click="openEdit(s)" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold bg-blue-500 text-white hover:bg-blue-600">
+            <PencilSquareIcon class="w-3.5 h-3.5" /> Edit
+          </button>
+          <button @click="del(s)" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold bg-red-500 text-white hover:bg-red-600">
+            <TrashIcon class="w-3.5 h-3.5" /> Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop table -->
+    <div class="hidden md:block card p-0 overflow-hidden">
       <table class="w-full">
         <thead class="bg-gray-50 border-b"><tr>
           <th class="table-th">Name</th><th class="table-th">Company</th>

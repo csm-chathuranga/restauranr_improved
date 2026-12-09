@@ -1,13 +1,47 @@
 <template>
   <div class="space-y-4">
-    <div class="flex items-center justify-between">
-      <input v-model="search" type="search" placeholder="Search customers…" class="form-input w-64" @input="debouncedFetch" />
-      <button @click="openCreate" class="btn-primary flex items-center gap-2">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+      <input v-model="search" type="search" placeholder="Search customers…" class="form-input w-full sm:w-64" @input="debouncedFetch" />
+      <button @click="openCreate" class="btn-primary flex items-center gap-2 shrink-0">
         <PlusIcon class="w-4 h-4" /> Add Customer
       </button>
     </div>
 
-    <div class="card p-0 overflow-hidden">
+    <!-- Mobile tiles -->
+    <div class="md:hidden space-y-3">
+      <div v-if="!customers.data?.length" class="text-center py-12 text-gray-400">No customers</div>
+      <div v-for="c in customers.data" :key="c.id"
+        class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="font-semibold text-gray-800">{{ c.name }}</p>
+            <p class="text-xs text-gray-500">{{ c.phone || '—' }}</p>
+            <p class="text-xs text-gray-400">{{ c.email || '—' }}</p>
+          </div>
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            <span v-if="c.kyc_verified" class="badge bg-green-100 text-green-700 text-xs">✓ Verified</span>
+            <span v-else-if="c.id_number" class="badge bg-yellow-100 text-yellow-700 text-xs">ID on file</span>
+            <span class="text-xs text-gray-400">{{ c.sales_count }} sale{{ c.sales_count !== 1 ? 's' : '' }}</span>
+          </div>
+        </div>
+        <p v-if="c.city" class="text-xs text-gray-500">📍 {{ c.city }}</p>
+        <div class="flex gap-2 pt-1">
+          <button @click="openEdit(c)" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold bg-blue-500 text-white hover:bg-blue-600">
+            <PencilSquareIcon class="w-3.5 h-3.5" /> Edit
+          </button>
+          <button @click="del(c)" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold bg-red-500 text-white hover:bg-red-600">
+            <TrashIcon class="w-3.5 h-3.5" /> Delete
+          </button>
+        </div>
+      </div>
+      <div class="flex justify-between items-center text-xs text-gray-500 pt-1">
+        <span>{{ customers.total ?? 0 }} customers</span>
+        <Pagination :page="page" :last-page="customers.last_page ?? 1" @change="p => { page = p; fetch() }" />
+      </div>
+    </div>
+
+    <!-- Desktop table -->
+    <div class="hidden md:block card p-0 overflow-hidden">
       <table class="w-full">
         <thead class="bg-gray-50 border-b"><tr>
           <th class="table-th">Name</th><th class="table-th">Email</th>

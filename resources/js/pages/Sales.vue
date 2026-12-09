@@ -150,8 +150,58 @@
       </div>
     </div>
 
-    <!-- Table -->
-    <div v-if="!noShift" class="card p-0 overflow-hidden">
+    <!-- Mobile tiles (invoices) -->
+    <div v-if="!noShift" class="md:hidden space-y-3">
+      <div v-if="loading" class="flex items-center justify-center gap-2 py-12 text-gray-400">
+        <ArrowPathIcon class="w-5 h-5 animate-spin" /> Loading…
+      </div>
+      <div v-else-if="!sales.data?.length" class="flex flex-col items-center gap-2 py-12 text-gray-400">
+        <ReceiptPercentIcon class="w-10 h-10 opacity-30" />
+        <span>No sales found</span>
+        <router-link to="/sales/new" class="text-amber-600 hover:underline text-sm font-medium">Create your first bill →</router-link>
+      </div>
+      <div v-else v-for="s in sales.data" :key="s.id"
+        class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="font-mono text-xs font-bold text-gray-700">{{ s.invoice_number }}</p>
+            <p class="text-xs text-gray-500">{{ formatDate(s.sold_at) }} · {{ formatTime(s.sold_at) }}</p>
+            <p v-if="s.table_number" class="text-xs text-gray-500">Table {{ s.table_number }}</p>
+          </div>
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            <span class="font-bold text-amber-700 text-sm">LKR {{ Number(s.total).toLocaleString() }}</span>
+            <span :class="statusClass(s.payment_status)" class="badge capitalize text-xs">{{ s.payment_status }}</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span :class="paymentMethodClass(s)" class="inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-full capitalize">
+            {{ paymentMethodLabel(s) }}
+          </span>
+          <span v-if="!isCashier" class="text-xs text-gray-400">{{ s.user?.name ?? '—' }}</span>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <router-link v-if="s.status === 'draft'" :to="editDraftRoute(s.id)"
+            class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-white hover:bg-amber-600">
+            <PencilSquareIcon class="w-3.5 h-3.5" /> Edit Draft
+          </router-link>
+          <router-link v-if="s.payment_status !== 'pending'" :to="`/sales/${s.id}`"
+            class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold bg-blue-500 text-white hover:bg-blue-600">
+            <PrinterIcon class="w-3.5 h-3.5" /> Receipt
+          </router-link>
+          <button v-if="!isCashier" @click="del(s)"
+            class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500 text-white hover:bg-red-600">
+            <TrashIcon class="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+      <div v-if="sales.data?.length" class="flex flex-col items-center gap-2 text-xs text-gray-500 pt-1">
+        <span>{{ sales.from ?? 0 }}–{{ sales.to ?? 0 }} of {{ sales.total ?? 0 }}</span>
+        <Pagination :page="page" :last-page="sales.last_page ?? 1" @change="p => { page = p; fetchData() }" />
+      </div>
+    </div>
+
+    <!-- Desktop table -->
+    <div v-if="!noShift" class="hidden md:block card p-0 overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full min-w-[700px]">
           <thead class="bg-gray-50 border-b border-gray-200">

@@ -1,8 +1,16 @@
 <template>
+  <!-- Mobile sidebar backdrop -->
+  <div v-if="mobileMenuOpen"
+    class="fixed inset-0 bg-black/50 z-30 md:hidden"
+    @click="mobileMenuOpen = false"></div>
+
   <div class="flex h-screen overflow-hidden" style="background:#f1f5f9">
-    <!-- Sidebar -->
+    <!-- Sidebar — desktop: inline; mobile: fixed drawer -->
     <aside
-      :class="sidebarHidden ? 'w-0 overflow-hidden' : collapsed ? 'w-16' : 'w-[232px]'"
+      :class="[
+        sidebarHidden ? 'w-0 overflow-hidden' : collapsed ? 'w-16' : 'w-[232px]',
+        'hidden md:block'
+      ]"
       class="shrink-0 relative z-20 transition-all duration-200"
       @mouseenter="sidebarHovered = true"
       @mouseleave="sidebarHovered = false">
@@ -93,59 +101,124 @@
       </div>
     </aside>
 
+    <!-- Mobile sidebar drawer -->
+    <aside class="fixed inset-y-0 left-0 z-40 w-[232px] md:hidden transition-transform duration-200"
+      :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'">
+      <div class="bg-gray-900 text-white flex flex-col h-full">
+        <!-- Logo -->
+        <div class="flex items-center gap-3 px-3 py-5 border-b border-gray-800 min-h-[72px]">
+          <img v-if="restaurant.logo_url" :src="restaurant.logo_url" alt="Restaurant logo" class="w-10 h-10 rounded-lg object-cover border border-gray-700 shrink-0" />
+          <span v-else class="text-2xl shrink-0">🍻</span>
+          <div class="overflow-hidden">
+            <p class="font-bold text-gold-400 text-base leading-tight truncate">{{ restaurant.name }}</p>
+            <p class="text-sm text-gray-400">POS & Inventory System</p>
+          </div>
+          <button @click="mobileMenuOpen = false" class="ml-auto text-gray-400 hover:text-white p-1">
+            <XMarkIcon class="w-5 h-5" />
+          </button>
+        </div>
+        <!-- New Bill button -->
+        <div class="px-2 py-3 border-b border-gray-800">
+          <router-link to="/sales/new" @click="mobileMenuOpen = false"
+            class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl font-bold text-sm text-white transition-all hover:brightness-110 active:scale-95"
+            style="background: linear-gradient(135deg, #a855f7, #7c3aed); box-shadow: 0 4px 14px rgba(168,85,247,0.4)">
+            <PlusCircleIcon class="w-5 h-5 shrink-0" />
+            New Bill
+          </router-link>
+        </div>
+        <!-- Nav -->
+        <nav class="flex-1 py-4 overflow-y-auto overflow-x-hidden" style="scrollbar-width:thin; scrollbar-color:#f59e0b #1f2937">
+          <div class="px-4 mb-2 text-sm font-semibold text-gray-500 uppercase tracking-wider">Main</div>
+          <router-link v-for="item in navItems" :key="item.to + '-m'" :to="item.to" @click="mobileMenuOpen = false"
+            :class="['flex items-center gap-3 px-4 py-2.5 mx-2 rounded-lg text-base transition-colors',
+              isNavActive(item.to) ? 'text-white shadow-md' : 'text-gray-300 hover:bg-gray-800 hover:text-white']"
+            :style="isNavActive(item.to) ? 'background: linear-gradient(135deg,#f59e0b,#ea580c)' : ''">
+            <component :is="item.icon" class="w-5 h-5 shrink-0 opacity-90" />
+            {{ item.label }}
+          </router-link>
+          <template v-if="hotelNavItems.length > 0">
+            <div class="px-4 mt-4 mb-2 text-sm font-semibold text-gray-500 uppercase tracking-wider">Hotel</div>
+            <router-link v-for="item in hotelNavItems" :key="item.to + '-mh'" :to="item.to" @click="mobileMenuOpen = false"
+              :class="['flex items-center gap-3 px-4 py-2.5 mx-2 rounded-lg text-base transition-colors',
+                isNavActive(item.to) ? 'text-white shadow-md' : 'text-gray-300 hover:bg-gray-800 hover:text-white']"
+              :style="isNavActive(item.to) ? 'background: linear-gradient(135deg,#f59e0b,#ea580c)' : ''">
+              <component :is="item.icon" class="w-5 h-5 shrink-0 opacity-90" />
+              {{ item.label }}
+            </router-link>
+          </template>
+          <template v-if="adminNavItems.length > 0">
+            <div class="px-4 mt-4 mb-2 text-sm font-semibold text-gray-500 uppercase tracking-wider">Admin</div>
+            <router-link v-for="item in adminNavItems" :key="item.to + '-ma'" :to="item.to" @click="mobileMenuOpen = false"
+              :class="['flex items-center gap-3 px-4 py-2.5 mx-2 rounded-lg text-base transition-colors',
+                isNavActive(item.to) ? 'text-white shadow-md' : 'text-gray-300 hover:bg-gray-800 hover:text-white']"
+              :style="isNavActive(item.to) ? 'background: linear-gradient(135deg,#f59e0b,#ea580c)' : ''">
+              <component :is="item.icon" class="w-5 h-5 shrink-0 opacity-90" />
+              {{ item.label }}
+            </router-link>
+          </template>
+        </nav>
+      </div>
+    </aside>
+
     <!-- Main area -->
     <div class="flex-1 flex flex-col min-h-0 min-w-0">
       <!-- Top bar -->
-      <header class="bg-white border-b border-gray-200 px-6 py-3 grid items-center" style="grid-template-columns:1fr auto 1fr">
-        <!-- LEFT: title + full screen + date -->
-        <div class="flex items-center gap-3">
+      <header class="relative bg-white border-b border-gray-200 px-3 md:px-6 py-2 md:py-3 flex items-center gap-2">
+        <!-- Hamburger (mobile only) -->
+        <button @click="mobileMenuOpen = true"
+          class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors shrink-0">
+          <Bars3Icon class="w-5 h-5" />
+        </button>
+
+        <!-- LEFT: home/title -->
+        <div class="flex items-center gap-2 flex-1 min-w-0">
           <router-link v-if="sidebarHidden" to="/" title="Dashboard"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition-colors">
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition-colors shrink-0">
             <HomeIcon class="w-4 h-4" />
-            Home
+            <span class="hidden sm:inline">Home</span>
           </router-link>
-          <h1 class="text-lg font-semibold text-gray-800">{{ pageTitle }}</h1>
+          <h1 class="text-sm md:text-lg font-semibold text-gray-800 truncate">{{ pageTitle }}</h1>
           <button @click="toggleSidebarHidden"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors">
+            class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors shrink-0">
             <ArrowsPointingOutIcon v-if="!sidebarHidden" class="w-3.5 h-3.5" />
             <ArrowsPointingInIcon v-else class="w-3.5 h-3.5" />
             {{ sidebarHidden ? 'Exit Full Screen' : 'Full Screen' }}
           </button>
           <button @click="location.reload()"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors">
+            class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors shrink-0">
             <ArrowPathIcon class="w-3.5 h-3.5" />
             Refresh
           </button>
         </div>
 
-        <!-- CENTER: page-specific content (e.g. order type toggle) -->
-        <div id="navbar-center" class="flex items-center justify-center"></div>
+        <!-- CENTER: page-specific content — absolutely centred so it stays mid-screen -->
+        <div id="navbar-center" class="absolute left-1/2 -translate-x-1/2 flex items-center justify-center pointer-events-none [&>*]:pointer-events-auto"></div>
 
         <!-- RIGHT: shift, user, logout -->
-        <div class="flex items-center gap-3 text-sm text-gray-500 justify-end">
+        <div class="flex items-center gap-1.5 md:gap-3 text-sm text-gray-500 shrink-0">
           <button v-if="auth.user?.role === 'cashier'" @click="openShiftModal"
             :class="currentShift
               ? 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100'
               : 'bg-red-50 text-red-600 border-red-200 hover:bg-red-100'"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors">
-            <span :class="currentShift ? 'bg-green-500 animate-pulse' : 'bg-red-500'" class="w-2 h-2 rounded-full"></span>
-            <span v-if="currentShift">
-              Shift · Since {{ new Date(currentShift.opened_at).toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit' }) }}
+            class="inline-flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors">
+            <span :class="currentShift ? 'bg-green-500 animate-pulse' : 'bg-red-500'" class="w-2 h-2 rounded-full shrink-0"></span>
+            <span class="hidden sm:inline" v-if="currentShift">
+              Shift · {{ new Date(currentShift.opened_at).toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit' }) }}
             </span>
-            <span v-else>No Shift — Start Now</span>
+            <span class="hidden sm:inline" v-else>No Shift</span>
           </button>
           <button v-if="currentShift && auth.user?.role === 'cashier'" @click="showCashOutModal = true"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 text-xs font-semibold transition-colors">
+            class="inline-flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 text-xs font-semibold transition-colors">
             <BanknotesIcon class="w-3.5 h-3.5" />
-            Cash Out
+            <span class="hidden sm:inline">Cash Out</span>
           </button>
           <button @click="showGuide = true"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 text-xs font-semibold transition-colors">
+            class="hidden sm:inline-flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 text-xs font-semibold transition-colors">
             <span class="w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] font-bold leading-none">?</span>
-            Getting Started
+            <span class="hidden md:inline">Getting Started</span>
           </button>
           <!-- User info + logout -->
-          <div class="flex items-center gap-2 pl-3 border-l border-gray-200">
+          <div class="flex items-center gap-1.5 pl-2 md:pl-3 border-l border-gray-200">
             <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0"
                  style="background: linear-gradient(135deg,#f59e0b,#ea580c)">
               {{ auth.user?.name?.charAt(0) }}
@@ -155,9 +228,9 @@
               <p class="text-[10px] text-gray-400">{{ auth.user?.email }}</p>
             </div>
             <button @click="doLogout"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 text-xs font-semibold transition-colors ml-1">
+              class="inline-flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 text-xs font-semibold transition-colors">
               <ArrowRightOnRectangleIcon class="w-3.5 h-3.5" />
-              Logout
+              <span class="hidden sm:inline">Logout</span>
             </button>
           </div>
         </div>
@@ -173,7 +246,7 @@
       </div>
 
       <!-- Page -->
-      <main :class="route.name === 'sales.new' ? 'flex-1 overflow-hidden' : 'flex-1 overflow-x-hidden overflow-y-auto p-6'"
+      <main :class="route.name === 'sales.new' ? 'flex-1 overflow-hidden' : 'flex-1 overflow-x-hidden overflow-y-auto p-3 md:p-6'"
             class="text-[15px]">
         <router-view />
       </main>
@@ -210,6 +283,7 @@ import {
   ReceiptPercentIcon, BeakerIcon, ScaleIcon,
   PresentationChartLineIcon, DocumentTextIcon,
   ArrowUturnLeftIcon, WalletIcon, Squares2X2Icon,
+  Bars3Icon, XMarkIcon,
 } from '@heroicons/vue/24/outline'
 
 const auth      = useAuthStore()
@@ -230,6 +304,7 @@ const restaurant = ref({ name: 'Liquor Shop + Bar', logo_url: '', address: '', e
 const collapsed = ref(localStorage.getItem('sidebar_collapsed') === 'true')
 const sidebarHidden = ref(false)
 const sidebarHovered = ref(false)
+const mobileMenuOpen = ref(false)
 const isExpanded = computed(() => !collapsed.value || sidebarHovered.value)
 
 const showMaintenanceAlert = new Date() <= new Date('2026-07-22')
@@ -247,6 +322,7 @@ async function checkHealth() {
 }
 
 watch(() => route.name, (name) => {
+  mobileMenuOpen.value = false
   if (name === 'sales.new') {
     collapsed.value = true
   } else {

@@ -29,7 +29,42 @@
       </div>
     </div>
 
-    <div class="card p-0 overflow-hidden">
+    <!-- Mobile tiles -->
+    <div class="md:hidden space-y-3">
+      <div v-if="!bottles.data?.length" class="text-center py-12 text-gray-400">No open bottle records yet</div>
+      <div v-for="b in bottles.data" :key="b.id"
+        class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <p class="font-semibold text-gray-800">{{ b.product?.name }}</p>
+          <span class="badge text-xs capitalize"
+            :class="{
+              'bg-blue-100 text-blue-700': b.status === 'open',
+              'bg-gray-100 text-gray-600': b.status === 'closed',
+              'bg-red-100 text-red-600': b.status === 'empty',
+            }">{{ b.status }}</span>
+        </div>
+        <!-- Volume bar -->
+        <div>
+          <div class="flex justify-between text-xs text-gray-500 mb-1">
+            <span>Remaining: <strong>{{ b.remaining_volume_ml }} ml</strong></span>
+            <span>Opened: {{ b.opening_volume_ml }} ml</span>
+          </div>
+          <div class="h-2 rounded-full bg-gray-100 overflow-hidden">
+            <div class="h-full rounded-full bg-blue-400 transition-all"
+              :style="{ width: (b.remaining_volume_ml / b.opening_volume_ml * 100) + '%' }"></div>
+          </div>
+        </div>
+        <p class="text-xs text-gray-400">{{ formatDate(b.opened_at) }}</p>
+        <div v-if="b.status === 'open'" class="flex gap-2 items-center">
+          <input v-model.number="pourMap[b.id]" type="number" min="1" class="form-input text-sm py-1.5 w-24" placeholder="ml" />
+          <button class="flex-1 btn-secondary py-1.5 text-xs" @click="pour(b)">Pour</button>
+          <button class="flex-1 btn-danger py-1.5 text-xs" @click="closeBottle(b)">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop table -->
+    <div class="hidden md:block card p-0 overflow-hidden">
       <table class="w-full">
         <thead class="bg-gray-50 border-b">
           <tr>

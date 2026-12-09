@@ -57,8 +57,45 @@
       </select>
     </div>
 
-    <!-- Table -->
-    <div class="card p-0 overflow-hidden">
+    <!-- Mobile tiles -->
+    <div class="md:hidden space-y-3">
+      <div v-if="!users.length" class="text-center py-12 text-gray-400">No users found</div>
+      <div v-for="u in users" :key="u.id"
+        class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0"
+              style="background:linear-gradient(135deg,#f59e0b,#ea580c)">
+              {{ u.name?.charAt(0)?.toUpperCase() }}
+            </div>
+            <div>
+              <p class="font-semibold text-gray-800 text-sm">{{ u.name }}</p>
+              <p class="text-xs text-gray-400">{{ u.email }}</p>
+            </div>
+          </div>
+          <span :class="u.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'" class="badge text-xs shrink-0">
+            {{ u.is_active ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+        <div class="flex flex-wrap gap-1">
+          <span :class="roleClass(u.role)" class="badge capitalize text-xs">{{ roleLabel(u.role) }}</span>
+          <span v-if="u.branch?.name" class="badge bg-gray-100 text-gray-600 text-xs">{{ u.branch.name }}</span>
+          <span v-if="u.is_super_admin" class="badge bg-purple-100 text-purple-700 text-xs">⭐ Super Admin</span>
+          <span v-if="u.can_delete_transactions" class="badge bg-red-100 text-red-700 text-xs">Delete Txn</span>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button @click="openModal(u)" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold bg-blue-500 text-white hover:bg-blue-600">
+            <PencilSquareIcon class="w-3.5 h-3.5" /> Edit
+          </button>
+          <button v-if="u.id !== authUser?.id" @click="deleteUser(u)" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold bg-red-500 text-white hover:bg-red-600">
+            <TrashIcon class="w-3.5 h-3.5" /> Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop table -->
+    <div class="hidden md:block card p-0 overflow-hidden">
       <table class="w-full">
         <thead class="bg-gray-50 border-b">
           <tr>

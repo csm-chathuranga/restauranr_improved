@@ -92,7 +92,7 @@
               :class="STATUS_META[state(t)].card"
             >
               <!-- Solid status header -->
-              <div class="flex items-center justify-between gap-2 px-4 py-3 text-white" :class="STATUS_META[state(t)].head">
+              <div class="w-full flex items-center justify-between gap-2 px-4 py-3 text-white" :class="STATUS_META[state(t)].head">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span class="shrink-0 w-9 h-9 rounded-full bg-white/25 flex items-center justify-center">
                     <TableCellsIcon class="w-5 h-5" />

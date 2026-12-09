@@ -1,10 +1,10 @@
 <template>
   <div class="space-y-4">
     <!-- Header -->
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <input ref="searchInput" v-model="search" type="search" placeholder="Search products…" class="form-input w-64" @input="debouncedFetch" />
-        <select v-model="categoryFilter" class="form-input w-44" @change="resetAndFetch">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+      <div class="flex flex-wrap items-center gap-2">
+        <input ref="searchInput" v-model="search" type="search" placeholder="Search products…" class="form-input flex-1 min-w-0 sm:w-52" @input="debouncedFetch" />
+        <select v-model="categoryFilter" class="form-input w-full sm:w-40" @change="resetAndFetch">
           <option value="">All categories</option>
           <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
         </select>
@@ -13,13 +13,71 @@
           Low stock only
         </label>
       </div>
-      <button @click="openCreate" class="btn-primary flex items-center gap-2">
+      <button @click="openCreate" class="btn-primary flex items-center gap-2 shrink-0">
         <PlusIcon class="w-4 h-4" /> Add Product
       </button>
     </div>
 
-    <!-- Table -->
-    <div class="card p-0 overflow-hidden">
+    <!-- Mobile tiles -->
+    <div class="md:hidden">
+      <div v-if="loading" class="flex flex-col items-center justify-center py-16 gap-3 text-gray-400">
+        <svg class="w-8 h-8 animate-spin text-amber-500" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+        </svg>
+        <span class="text-sm">Loading products…</span>
+      </div>
+      <div v-else>
+        <div v-if="!products.data?.length" class="text-center py-12 text-gray-400">No products found</div>
+        <div v-else class="grid grid-cols-2 gap-3">
+          <div v-for="p in products.data" :key="p.id"
+            class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <!-- Image -->
+            <div class="relative">
+              <button v-if="p.image" @click="zoomedImage = p.image" class="block w-full h-28 overflow-hidden">
+                <img :src="p.image" :alt="p.name" class="w-full h-full object-cover" />
+              </button>
+              <div v-else class="w-full h-28 bg-gray-100 flex items-center justify-center text-3xl text-gray-300">🍽️</div>
+              <span :class="p.is_active ? 'bg-green-500' : 'bg-gray-400'" class="absolute top-2 right-2 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                {{ p.is_active ? 'Active' : 'Off' }}
+              </span>
+            </div>
+            <!-- Details -->
+            <div class="p-3 space-y-1">
+              <p class="font-semibold text-gray-800 text-sm leading-tight truncate">{{ p.name }}</p>
+              <p class="text-xs text-gray-400 truncate">{{ p.category?.name }}</p>
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-amber-700 text-sm">LKR {{ Number(p.selling_price).toLocaleString() }}</span>
+                <span :class="p.stock_quantity <= p.min_stock_level ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'" class="badge text-xs">
+                  {{ p.stock_quantity }}
+                </span>
+              </div>
+              <div class="flex gap-1.5 pt-1">
+                <button @click="reprintBarcode(p)" :disabled="printingId === p.id"
+                  class="flex-1 inline-flex items-center justify-center py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50">
+                  Print
+                </button>
+                <button @click="openEdit(p)"
+                  class="flex-1 inline-flex items-center justify-center py-1.5 rounded-lg text-[11px] font-semibold bg-blue-500 text-white hover:bg-blue-600">
+                  Edit
+                </button>
+                <button @click="deleteProduct(p)"
+                  class="flex-1 inline-flex items-center justify-center py-1.5 rounded-lg text-[11px] font-semibold bg-red-500 text-white hover:bg-red-600">
+                  Del
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-between items-center text-xs text-gray-500 pt-3">
+          <span>{{ products.from }}–{{ products.to }} of {{ products.total }}</span>
+          <Pagination :page="page" :last-page="products.last_page ?? 1" @change="p => { page = p; fetchProducts() }" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop table -->
+    <div class="hidden md:block card p-0 overflow-hidden">
       <!-- Loading skeleton -->
       <div v-if="loading" class="flex flex-col items-center justify-center py-20 gap-3 text-gray-400">
         <svg class="w-8 h-8 animate-spin text-amber-500" fill="none" viewBox="0 0 24 24">
