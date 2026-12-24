@@ -12,6 +12,7 @@ class EmployeeSalaryPayment extends Model
         'period_month',
         'paid_at',
         'amount',
+        'advance_deducted',
         'payment_method',
         'reference',
         'notes',
@@ -23,6 +24,7 @@ class EmployeeSalaryPayment extends Model
         'period_month' => 'date',
         'paid_at' => 'date',
         'amount' => 'float',
+        'advance_deducted' => 'float',
     ];
 
     public function employee()

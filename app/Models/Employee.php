@@ -30,4 +30,9 @@ class Employee extends Model
     {
         return $this->hasMany(EmployeeSalaryPayment::class);
     }
+
+    public function advances()
+    {
+        return $this->hasMany(EmployeeAdvance::class);
+    }
 }

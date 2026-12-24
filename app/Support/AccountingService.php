@@ -16,6 +16,7 @@ class AccountingService
     public const ACC_CASH = '1000';
     public const ACC_AR = '1100';
     public const ACC_INVENTORY = '1200';
+    public const ACC_EMPLOYEE_ADVANCE = '1300';
     public const ACC_AP = '2000';
     public const ACC_TAX_PAYABLE = '2100';
     public const ACC_BOTTLE_DEPOSIT = '2200';

@@ -55,6 +55,7 @@
               <th class="table-th">Name</th>
               <th class="table-th">Role</th>
               <th class="table-th text-right">Salary</th>
+              <th class="table-th text-right">Advance Balance</th>
               <th class="table-th">Status</th>
             </tr>
           </thead>
@@ -64,11 +65,75 @@
               <td class="table-td">{{ employee.name }}</td>
               <td class="table-td">{{ employee.role || '-' }}</td>
               <td class="table-td text-right">LKR {{ lkr(employee.base_salary) }}</td>
+              <td class="table-td text-right" :class="advanceBalance(employee) > 0 ? 'text-red-600 font-semibold' : 'text-gray-400'">
+                LKR {{ lkr(advanceBalance(employee)) }}
+              </td>
               <td class="table-td">
                 <span :class="employee.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'" class="badge">{{ employee.is_active ? 'Active' : 'Inactive' }}</span>
               </td>
             </tr>
-            <tr v-if="!employees.data?.length"><td colspan="5" class="table-td text-center text-gray-400">No employees found</td></tr>
+            <tr v-if="!employees.data?.length"><td colspan="6" class="table-td text-center text-gray-400">No employees found</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </template>
+
+    <template v-else-if="activeTab === 'advance'">
+      <div class="card space-y-3">
+        <h3 class="font-semibold text-gray-700">Give Advance Payment</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <select v-model="advanceForm.employee_id" class="form-input">
+            <option value="">Select employee *</option>
+            <option v-for="e in allEmployees" :key="e.id" :value="e.id">
+              {{ e.name }}{{ e.employee_code ? ` (${e.employee_code})` : '' }}{{ advanceBalance(e) > 0 ? ` — owes LKR ${lkr(advanceBalance(e))}` : '' }}
+            </option>
+          </select>
+          <input v-model="advanceForm.advance_date" type="date" class="form-input" />
+          <input v-model.number="advanceForm.amount" type="number" min="0" step="0.01" class="form-input" placeholder="Advance amount *" />
+          <select v-model="advanceForm.payment_method" class="form-input">
+            <option value="cash">Cash</option>
+            <option value="bank_transfer">Bank Transfer</option>
+            <option value="card">Card</option>
+            <option value="other">Other</option>
+          </select>
+          <input v-model="advanceForm.reference" class="form-input md:col-span-2" placeholder="Reference" />
+        </div>
+        <textarea v-model="advanceForm.notes" rows="2" class="form-input" placeholder="Notes / reason"></textarea>
+        <p class="text-xs text-gray-500">The advance is recorded as money owed by the employee and can be deducted when you pay their salary.</p>
+        <button class="btn-primary" :disabled="savingAdvance" @click="giveAdvance">
+          {{ savingAdvance ? 'Posting...' : 'Give Advance' }}
+        </button>
+      </div>
+
+      <div class="card p-0 overflow-hidden">
+        <div class="px-4 py-3 border-b bg-gray-50 flex items-center justify-between">
+          <h3 class="font-semibold text-gray-700">Recent Advance Payments</h3>
+          <button class="btn-secondary py-1 px-3 text-xs" @click="loadAdvances">Refresh</button>
+        </div>
+        <table class="w-full">
+          <thead class="bg-gray-50 border-b">
+            <tr>
+              <th class="table-th">Date</th>
+              <th class="table-th">Employee</th>
+              <th class="table-th">Notes</th>
+              <th class="table-th text-right">Advance</th>
+              <th class="table-th text-right">Recovered</th>
+              <th class="table-th text-right">Balance</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr v-for="a in advances.data" :key="a.id">
+              <td class="table-td">{{ formatDate(a.advance_date) }}</td>
+              <td class="table-td">{{ a.employee?.name || '-' }}</td>
+              <td class="table-td text-gray-500 text-xs">{{ a.notes || a.reference || '-' }}</td>
+              <td class="table-td text-right">LKR {{ lkr(a.amount) }}</td>
+              <td class="table-td text-right text-green-600">LKR {{ lkr(a.recovered_amount) }}</td>
+              <td class="table-td text-right">
+                <span v-if="a.balance > 0" class="font-semibold text-red-600">LKR {{ lkr(a.balance) }}</span>
+                <span v-else class="badge bg-green-100 text-green-700">Settled</span>
+              </td>
+            </tr>
+            <tr v-if="!advances.data?.length"><td colspan="6" class="table-td text-center text-gray-400">No advance payments yet</td></tr>
           </tbody>
         </table>
       </div>
@@ -84,7 +149,8 @@
           </select>
           <input v-model="salaryForm.period_month" type="month" class="form-input" />
           <input v-model="salaryForm.paid_at" type="date" class="form-input" />
-          <input v-model.number="salaryForm.amount" type="number" min="0" step="0.01" class="form-input" placeholder="Amount *" />
+          <input v-model.number="salaryForm.amount" type="number" min="0" step="0.01" class="form-input"
+            :placeholder="selectedSalaryAdvance > 0 ? 'Amount paid to employee (after advance) *' : 'Amount *'" />
           <select v-model="salaryForm.payment_method" class="form-input">
             <option value="cash">Cash</option>
             <option value="bank_transfer">Bank Transfer</option>
@@ -92,6 +158,21 @@
             <option value="other">Other</option>
           </select>
           <input v-model="salaryForm.reference" class="form-input" placeholder="Reference" />
+        </div>
+        <div v-if="selectedSalaryAdvance > 0" class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 space-y-2">
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-amber-800">Outstanding advance: <strong>LKR {{ lkr(selectedSalaryAdvance) }}</strong></span>
+            <button type="button" class="text-xs font-semibold text-amber-700 hover:underline"
+              @click="salaryForm.advance_deduction = selectedSalaryAdvance">Deduct full balance</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
+            <input v-model.number="salaryForm.advance_deduction" type="number" min="0" :max="selectedSalaryAdvance" step="0.01"
+              class="form-input" placeholder="Advance to deduct from this salary" />
+            <p class="text-xs text-gray-600">
+              Total salary: <strong>LKR {{ lkr((salaryForm.amount || 0) + (salaryForm.advance_deduction || 0)) }}</strong>
+              (paid LKR {{ lkr(salaryForm.amount) }} + advance LKR {{ lkr(salaryForm.advance_deduction) }})
+            </p>
+          </div>
         </div>
         <textarea v-model="salaryForm.notes" rows="2" class="form-input" placeholder="Notes"></textarea>
         <button class="btn-primary" :disabled="savingSalary" @click="paySalary">
@@ -110,7 +191,8 @@
               <th class="table-th">Date</th>
               <th class="table-th">Employee</th>
               <th class="table-th">Period</th>
-              <th class="table-th text-right">Amount</th>
+              <th class="table-th text-right">Advance Deducted</th>
+              <th class="table-th text-right">Amount Paid</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100">
@@ -118,9 +200,12 @@
               <td class="table-td">{{ payment.paid_at ? formatDate(payment.paid_at) : '-' }}</td>
               <td class="table-td">{{ payment.employee?.name || '-' }}</td>
               <td class="table-td">{{ payment.period_month ? formatMonth(payment.period_month) : '-' }}</td>
+              <td class="table-td text-right" :class="payment.advance_deducted > 0 ? 'text-amber-700' : 'text-gray-400'">
+                {{ payment.advance_deducted > 0 ? `LKR ${lkr(payment.advance_deducted)}` : '-' }}
+              </td>
               <td class="table-td text-right">LKR {{ lkr(payment.amount) }}</td>
             </tr>
-            <tr v-if="!salaryPayments.data?.length"><td colspan="4" class="table-td text-center text-gray-400">No salary payments yet</td></tr>
+            <tr v-if="!salaryPayments.data?.length"><td colspan="5" class="table-td text-center text-gray-400">No salary payments yet</td></tr>
           </tbody>
         </table>
       </div>
@@ -189,22 +274,25 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import axios from 'axios'
 
 const employees = ref({ data: [] })
 const allEmployees = ref([])
 const salaryPayments = ref({ data: [] })
+const advances = ref({ data: [] })
 const incomeExpenses = ref({ data: [] })
 const activeTab = ref('employee')
 const tabs = [
   { value: 'employee', label: 'Employee' },
+  { value: 'advance', label: 'Advance' },
   { value: 'salary', label: 'Salary' },
   { value: 'income-expense', label: 'Income / Expense' },
 ]
 
 const savingEmployee = ref(false)
 const savingSalary = ref(false)
+const savingAdvance = ref(false)
 const savingIncomeExpense = ref(false)
 const error = ref('')
 const message = ref('')
@@ -227,10 +315,31 @@ const salaryForm = reactive({
   period_month: monthText,
   paid_at: todayText,
   amount: 0,
+  advance_deduction: 0,
   payment_method: 'cash',
   reference: '',
   notes: '',
 })
+
+const advanceForm = reactive({
+  employee_id: '',
+  advance_date: todayText,
+  amount: 0,
+  payment_method: 'cash',
+  reference: '',
+  notes: '',
+})
+
+const selectedSalaryAdvance = computed(() => {
+  const emp = allEmployees.value.find(e => e.id === salaryForm.employee_id)
+  return emp ? advanceBalance(emp) : 0
+})
+
+function advanceBalance(employee) {
+  const given = Number(employee.advances_sum_amount || 0)
+  const recovered = Number(employee.advances_sum_recovered_amount || 0)
+  return Math.max(0, Math.round((given - recovered) * 100) / 100)
+}
 
 const incomeExpenseForm = reactive({
   type: 'expense',
@@ -277,6 +386,36 @@ async function loadSalaryPayments() {
   salaryPayments.value = data
 }
 
+async function loadAdvances() {
+  const { data } = await axios.get('/api/finance/advances', { params: { per_page: 15 } })
+  advances.value = data
+}
+
+async function giveAdvance() {
+  clearMessages()
+  if (!advanceForm.employee_id) {
+    error.value = 'Select an employee before giving an advance.'
+    return
+  }
+  if (!(advanceForm.amount > 0)) {
+    error.value = 'Enter the advance amount.'
+    return
+  }
+  savingAdvance.value = true
+  try {
+    await axios.post('/api/finance/advances', advanceForm)
+    advanceForm.amount = 0
+    advanceForm.reference = ''
+    advanceForm.notes = ''
+    message.value = 'Advance payment recorded and posted to accounts.'
+    await Promise.all([loadAdvances(), loadEmployees(), loadEmployeesForSelect()])
+  } catch (e) {
+    error.value = e.response?.data?.message || Object.values(e.response?.data?.errors || {}).flat().join(', ') || 'Failed to record advance.'
+  } finally {
+    savingAdvance.value = false
+  }
+}
+
 async function loadIncomeExpenses() {
   const { data } = await axios.get('/api/finance/income-expenses', { params: { per_page: 15 } })
   incomeExpenses.value = data
@@ -316,10 +455,11 @@ async function paySalary() {
     }
     await axios.post('/api/finance/salary-payments', payload)
     salaryForm.amount = 0
+    salaryForm.advance_deduction = 0
     salaryForm.reference = ''
     salaryForm.notes = ''
     message.value = 'Salary payment posted and journalized.'
-    await Promise.all([loadSalaryPayments(), loadIncomeExpenses()])
+    await Promise.all([loadSalaryPayments(), loadIncomeExpenses(), loadAdvances(), loadEmployees(), loadEmployeesForSelect()])
   } catch (e) {
     error.value = e.response?.data?.message || Object.values(e.response?.data?.errors || {}).flat().join(', ') || 'Failed to post salary payment.'
   } finally {
@@ -352,6 +492,7 @@ onMounted(async () => {
     loadEmployees(),
     loadEmployeesForSelect(),
     loadSalaryPayments(),
+    loadAdvances(),
     loadIncomeExpenses(),
   ])
 })

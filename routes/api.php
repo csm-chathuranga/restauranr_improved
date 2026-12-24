@@ -180,6 +180,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/finance/salary-payments', [FinanceController::class, 'salaryPayments']);
     Route::post('/finance/salary-payments', [FinanceController::class, 'paySalary']);
 
+    Route::get('/finance/advances', [FinanceController::class, 'advances']);
+    Route::post('/finance/advances', [FinanceController::class, 'storeAdvance']);
+
     Route::get('/finance/income-expenses', [FinanceController::class, 'incomeExpenses']);
     Route::post('/finance/income-expenses', [FinanceController::class, 'storeIncomeExpense']);
 
