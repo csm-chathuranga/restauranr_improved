@@ -26,21 +26,21 @@
     <!-- Pasta top-right -->
     <img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=480&h=340&fit=crop&auto=format"
          alt="" aria-hidden="true"
-         class="absolute top-0 right-16 w-72 h-52 object-cover rounded-bl-3xl shadow-xl pointer-events-none opacity-90"/>
+         class="hidden lg:block absolute top-0 right-16 w-72 h-52 object-cover rounded-bl-3xl shadow-xl pointer-events-none opacity-90"/>
     <!-- Pizza bottom-left -->
     <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=560&h=420&fit=crop&auto=format"
          alt="" aria-hidden="true"
-         class="absolute bottom-0 left-0 w-96 h-72 object-cover rounded-tr-3xl shadow-xl pointer-events-none opacity-90"/>
+         class="hidden lg:block absolute bottom-0 left-0 w-96 h-72 object-cover rounded-tr-3xl shadow-xl pointer-events-none opacity-90"/>
     <!-- Burger + fries center-left (main hero) -->
     <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=640&h=520&fit=crop&auto=format"
          alt="" aria-hidden="true"
-         class="absolute bottom-4 left-64 w-[30rem] h-80 object-cover rounded-2xl shadow-2xl pointer-events-none opacity-95"/>
+         class="hidden lg:block absolute bottom-4 left-64 w-[30rem] h-80 object-cover rounded-2xl shadow-2xl pointer-events-none opacity-95"/>
 
     <!-- ── Main content wrapper ── -->
-    <div class="relative z-10 w-full max-w-5xl mx-auto px-6 flex items-center justify-between gap-8 min-h-screen py-12">
+    <div class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-6 lg:gap-8 min-h-screen py-8 lg:py-12">
 
       <!-- ── Left: Branding ── -->
-      <div class="flex-1 flex flex-col items-start justify-center pb-64">
+      <div class="lg:flex-1 flex flex-col items-center lg:items-start justify-center text-center lg:text-left lg:pb-64">
         <!-- Logo / shop icon -->
         <div class="mb-4 flex flex-col items-center">
           <div v-if="logoUrl" class="mb-3">
@@ -62,7 +62,7 @@
           </div>
 
           <!-- Shop name -->
-          <h1 class="text-5xl font-black tracking-tight leading-none">
+          <h1 class="text-4xl lg:text-5xl font-black tracking-tight leading-none break-words">
             <span class="text-gray-900">{{ firstName }}</span>
             <span class="text-orange-500 italic ml-2">{{ lastName }}</span>
           </h1>
@@ -71,14 +71,14 @@
         </div>
 
         <!-- Tagline with typewriter -->
-        <p class="text-lg font-semibold text-gray-700 mt-3">
+        <p class="text-base lg:text-lg font-semibold text-gray-700 mt-3 min-h-[1.75rem]">
           <span class="text-orange-500">{{ typedText }}<span class="inline-block w-0.5 h-5 bg-orange-500 align-middle ml-0.5 animate-pulse" v-if="!typingDone"></span></span>
         </p>
       </div>
 
       <!-- ── Right: Login card ── -->
-      <div class="w-full max-w-lg shrink-0">
-        <div class="bg-white rounded-3xl px-16 py-16 relative overflow-hidden border border-orange-100" style="box-shadow: 0 25px 60px rgba(249,115,22,0.15), 0 8px 25px rgba(0,0,0,0.08), 0 0 0 1px rgba(249,115,22,0.08)">
+      <div class="w-full max-w-lg lg:shrink-0">
+        <div class="bg-white rounded-3xl px-6 py-8 sm:px-10 sm:py-12 lg:px-16 lg:py-16 relative overflow-hidden border border-orange-100" style="box-shadow: 0 25px 60px rgba(249,115,22,0.15), 0 8px 25px rgba(0,0,0,0.08), 0 0 0 1px rgba(249,115,22,0.08)">
           <!-- Orange top-right accent blob inside card -->
           <div class="absolute -top-6 -right-6 w-20 h-20 rounded-full pointer-events-none"
                style="background: linear-gradient(135deg,#fed7aa,#f97316); opacity:0.35;"></div>
@@ -86,7 +86,7 @@
           <!-- Card heading -->
           <div class="flex items-center justify-center gap-2 mb-1">
             <svg class="w-4 h-4 text-orange-500" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.5 3 3.5.5-2.5 2.5.5 3.5L8 9l-3 1.5.5-3.5L3 4.5 6.5 4z"/></svg>
-            <h2 class="text-3xl font-extrabold text-gray-900 tracking-wide">Welcome Back!</h2>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-wide">Welcome Back!</h2>
             <svg class="w-4 h-4 text-orange-500 scale-x-[-1]" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.5 3 3.5.5-2.5 2.5.5 3.5L8 9l-3 1.5.5-3.5L3 4.5 6.5 4z"/></svg>
           </div>
           <p class="text-center text-gray-400 text-sm mb-8 leading-relaxed">

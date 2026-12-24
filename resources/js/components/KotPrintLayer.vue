@@ -43,16 +43,20 @@ watch(() => cache.pendingKot, async (val) => {
   await nextTick()
   await new Promise(r => setTimeout(r, 300))
 
-  if (window.electronAPI?.printKot) {
-    await window.electronAPI.printKot()
-  } else {
-    window.print()
+  try {
+    if (window.electronAPI?.printKot) {
+      await window.electronAPI.printKot()
+    } else {
+      window.print()
+    }
+  } catch (e) {
+    console.error('KOT print failed:', e)
+  } finally {
+    // Always release the full-screen overlay, even when the printer fails
+    visible.value = false
+    data.value = null
+    cache.takePendingKot()
   }
-
-  // Hide overlay and clear data
-  visible.value = false
-  data.value = null
-  cache.takePendingKot()
 })
 </script>
 
