@@ -110,7 +110,6 @@ class SaleController extends Controller
             'payment_method'           => 'required_without:payments|in:cash,card,bank_transfer,cheque,other',
             'payment_status'           => 'nullable|in:pending,paid,partial,refunded',
             'amount_paid'              => 'nullable|numeric|min:0',
-            'cash_given'               => 'nullable|numeric|min:0',
             'payments'                 => 'nullable|array|min:1',
             'payments.*.payment_method'=> 'required_with:payments|in:cash,card,bank_transfer,cheque,other',
             'payments.*.amount'        => 'required_with:payments|numeric|min:0.01',
@@ -263,7 +262,6 @@ class SaleController extends Controller
                 'card_reference'        => ($paymentMethod === 'card') ? ($data['card_reference'] ?? null) : null,
                 'payment_status'        => $paymentStatus,
                 'amount_paid'           => $amountPaid,
-                'cash_given'            => $isDraft ? ($data['cash_given'] ?? null) : null,
                 'status'                => $isDraft ? 'draft' : 'completed',
                 'table_number'          => $data['table_number'] ?? null,
                 'notes'                 => $data['notes'] ?? null,
@@ -553,7 +551,6 @@ class SaleController extends Controller
             'payment_method'           => 'nullable|in:cash,card,bank_transfer,cheque,other',
             'payment_status'           => 'nullable|in:pending,paid,partial,refunded',
             'amount_paid'              => 'nullable|numeric|min:0',
-            'cash_given'               => 'nullable|numeric|min:0',
             'payments'                 => 'nullable|array|min:1',
             'payments.*.payment_method'=> 'required_with:payments|in:cash,card,bank_transfer,cheque,other',
             'payments.*.amount'        => 'required_with:payments|numeric|min:0.01',
@@ -641,9 +638,6 @@ class SaleController extends Controller
                 'payment_method'  => $paymentMethod,
                 'payment_status'  => $paymentStatus,
                 'amount_paid'     => $amountPaid,
-                'cash_given'      => $isCompleting
-                    ? null
-                    : (array_key_exists('cash_given', $data) ? $data['cash_given'] : $sale->cash_given),
                 'sold_at'         => $isCompleting ? now() : $sale->sold_at,
                 'order_type'      => $data['order_type'] ?? $sale->order_type,
                 'waiter_id'       => ($data['waiter_id'] ?? $sale->waiter_id) ?: ($request->user()->role === 'waiter' ? $request->user()->id : null),

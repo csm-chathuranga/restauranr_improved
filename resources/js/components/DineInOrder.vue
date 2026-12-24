@@ -228,33 +228,6 @@
           <span class="text-2xl font-black text-amber-600">LKR {{ lkr(total) }}</span>
         </div>
 
-        <!-- Cash given by the customer — printed on the bill with the change -->
-        <div v-if="items.length" class="rounded-xl border px-3 py-2 space-y-1.5"
-             :class="isDark ? 'border-slate-600 bg-slate-700/50' : 'border-amber-200 bg-amber-50/50'">
-          <div class="flex items-center gap-2">
-            <label class="text-xs font-bold text-gray-600 shrink-0">💵 Cash given</label>
-            <input v-model.number="cashGiven" type="number" min="0" placeholder="0.00" @wheel.prevent
-              class="flex-1 min-w-0 px-2 py-1.5 rounded-md border text-sm font-bold text-right focus:outline-none focus:border-amber-500"
-              :class="isDark ? 'bg-slate-700 border-slate-600 text-slate-100' : 'bg-white border-gray-200 text-gray-800'" />
-            <button type="button" @click="cashGiven = total"
-              class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-amber-100 text-amber-700 border border-amber-300 hover:bg-amber-200 shrink-0">Exact</button>
-            <button v-if="cashGiven !== ''" type="button" @click="cashGiven = ''" title="Clear"
-              class="px-2 py-1.5 rounded-md text-xs text-gray-400 hover:text-gray-700 shrink-0">✕</button>
-          </div>
-          <div class="flex gap-1.5 flex-wrap">
-            <button v-for="d in quickAmounts" :key="d" type="button" @click="cashGiven = d"
-              class="px-2.5 py-1 rounded-md bg-white border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-amber-100 hover:text-amber-700">
-              {{ lkr(d) }}
-            </button>
-          </div>
-          <div v-if="cashShort" class="flex justify-between text-xs font-bold text-red-600">
-            <span>Short by</span><span>LKR {{ lkr(total - cashGiven) }}</span>
-          </div>
-          <div v-else-if="cashGiven !== '' && Number(cashGiven) > 0" class="flex justify-between text-sm font-bold text-green-600">
-            <span>Change</span><span>LKR {{ lkr(cashChange) }}</span>
-          </div>
-        </div>
-
         <p v-if="error" class="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{{ error }}</p>
 
         <div class="space-y-2">
@@ -507,10 +480,9 @@ const {
   items, saleId, invoiceNumber, loadingOrder, saving, sendingKot, error,
   guests, waiterId, waiters, isWaiterUser, customerId, tableLabel, seatsLeft, overCapacity,
   servicePct, taxId, discount, search, activeCategory,
-  showPayment, paymentMethod, amountPaid, cardReference, amountRef, cashGiven,
+  showPayment, paymentMethod, amountPaid, cardReference, amountRef,
   newItemCount,
   categories, menu, subtotal, serviceCharge, taxAmount, discountAmount, total, changeDue, quickAmounts,
-  cashChange, cashShort,
   quickNotes, lkr, isOutOfStock, qtyOf, kotStatusOf, deposit, lineTotal, hasNote, canMake, itemWarning, warningCount,
   addProduct, changeQty, removeItem, toggleNote,
   holdOrder, printBill, sendToKitchen, openPayment, selectMethod, confirmPayment,

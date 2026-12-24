@@ -13,7 +13,7 @@ class Sale extends Model
     protected $fillable = [
         'branch_id', 'invoice_number', 'customer_id', 'user_id', 'subtotal',
         'discount', 'tax', 'service_charge', 'total', 'payment_method', 'card_reference',
-        'payment_status', 'amount_paid', 'cash_given', 'notes', 'sold_at', 'status', 'table_number',
+        'payment_status', 'amount_paid', 'notes', 'sold_at', 'status', 'table_number',
         'order_type', 'waiter_id', 'guest_count', 'sequence_number',
         'pickup_time', 'delivery_phone', 'delivery_address', 'delivery_fee', 'delivery_status',
         'parent_sale_id',
@@ -29,7 +29,6 @@ class Sale extends Model
         'delivery_fee'   => 'float',
         'total'          => 'float',
         'amount_paid'    => 'float',
-        'cash_given'     => 'float',
         'guest_count'    => 'integer',
     ];
 
