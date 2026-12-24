@@ -32,7 +32,7 @@
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
           </svg>
           <PrinterIcon v-else class="w-4 h-4" />
-          {{ printing ? 'Printing…' : 'Print Receipt' }}
+          {{ printing ? 'Printing…' : (isPreBill ? 'Print Bill' : 'Print Receipt') }}
         </button>
         <button v-if="restaurant.show_kot !== false" @click="printKotThenInvoice" :disabled="loading || !sale || printing"
           class="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-gray-50 disabled:opacity-60 text-gray-700 border border-gray-300 rounded-lg font-medium text-sm shadow-sm transition-colors">
@@ -137,7 +137,70 @@
       </div>
 
       <div id="receipt-wrapper">
-      <div id="receipt" class="receipt-paper">
+
+      <!-- ── PRE-BILL: short bill handed to the table before payment ── -->
+      <div v-if="isPreBill" id="receipt" class="receipt-paper">
+        <div style="text-align:center; margin-bottom:4px;">
+          <div style="font-size:19px; font-weight:700; letter-spacing:1px; text-transform:uppercase;">
+            {{ receiptCompanyName }}
+          </div>
+          <div style="font-size:14px; margin-top:2px; font-weight:700; letter-spacing:2px;">BILL</div>
+        </div>
+
+        <hr class="receipt-divider-double" />
+
+        <div style="font-size:12px; line-height:1.6;">
+          <div v-if="sale.table_number" style="display:flex; justify-content:space-between;">
+            <span>Table</span><strong>{{ sale.table_number }}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span>Bill No</span><span>{{ sale.invoice_number }}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span>{{ formatDate(sale.created_at ?? sale.sold_at) }}</span><span>{{ formatTime(sale.created_at ?? sale.sold_at) }}</span>
+          </div>
+        </div>
+
+        <hr class="receipt-divider-solid" />
+
+        <div style="font-size:12px;">
+          <div v-for="item in sale.items" :key="item.id" style="display:flex; align-items:baseline; gap:6px; margin-bottom:3px;">
+            <span style="flex:1; word-break:break-word;">{{ Number(item.quantity) }} x {{ item.product?.name ?? 'Unknown' }}</span>
+            <span style="font-weight:800; white-space:nowrap;">{{ lkr(item.total) }}</span>
+          </div>
+        </div>
+
+        <hr class="receipt-divider-solid" />
+
+        <div style="font-size:12px;">
+          <div v-if="Number(sale.subtotal) !== Number(sale.total)" style="display:flex; justify-content:space-between; margin-bottom:2px;">
+            <span>Subtotal</span><span>{{ lkr(sale.subtotal) }}</span>
+          </div>
+          <div v-if="Number(sale.service_charge) > 0" style="display:flex; justify-content:space-between; margin-bottom:2px;">
+            <span>Service Charge</span><span>{{ lkr(sale.service_charge) }}</span>
+          </div>
+          <div v-if="Number(sale.tax) > 0" style="display:flex; justify-content:space-between; margin-bottom:2px;">
+            <span>Tax ({{ sale.tax_rate }}%)</span><span>{{ lkr(sale.tax) }}</span>
+          </div>
+          <div v-if="Number(sale.discount) > 0" style="display:flex; justify-content:space-between; margin-bottom:2px;">
+            <span>Discount</span><span>-{{ lkr(sale.discount) }}</span>
+          </div>
+        </div>
+
+        <hr class="receipt-divider-double" />
+
+        <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:900; margin:4px 0;">
+          <span>TOTAL</span><span>LKR {{ lkr(sale.total) }}</span>
+        </div>
+
+        <hr class="receipt-divider" />
+
+        <div style="text-align:center; font-size:11px; line-height:1.6; font-weight:800;">
+          Thank You! Please Come Again
+        </div>
+      </div>
+
+      <div v-else id="receipt" class="receipt-paper">
 
         <!-- ── HEADER ── -->
         <div style="text-align:center; margin-bottom:4px;">
@@ -443,6 +506,9 @@ async function savePaymentChange() {
     savingPayment.value = false
   }
 }
+// Unpaid dine-in bill printed for the table before payment: short layout
+const isPreBill = computed(() => sale.value?.status === 'draft' && sale.value?.order_type === 'dine_in')
+
 const kotNumber = computed(() => {
   const inv = sale.value?.invoice_number ?? ''
   const match = inv.match(/(\d+)$/)
