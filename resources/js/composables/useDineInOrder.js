@@ -48,6 +48,7 @@ export function useDineInOrder(props, emit) {
   const search         = ref('')
   const activeCategory = ref('All')
 
+  const cashGiven     = ref('')
   const showPayment   = ref(false)
   const paymentMethod = ref('cash')
   const amountPaid    = ref('')
@@ -154,6 +155,8 @@ export function useDineInOrder(props, emit) {
   const discountAmount = computed(() => Math.min(Number(discount.value) || 0, subtotal.value))
   const total          = computed(() => Math.max(0, subtotal.value + serviceCharge.value + taxAmount.value - discountAmount.value))
   const changeDue      = computed(() => Math.max(0, Number(amountPaid.value || 0) - total.value))
+  const cashChange     = computed(() => Math.max(0, Number(cashGiven.value || 0) - total.value))
+  const cashShort      = computed(() => cashGiven.value !== '' && Number(cashGiven.value) > 0 && Number(cashGiven.value) < total.value)
 
   const quickAmounts = computed(() => {
     const roundedUp = Math.ceil(total.value / 100) * 100
@@ -179,6 +182,7 @@ export function useDineInOrder(props, emit) {
       payment_method: 'cash',
       payment_status: 'pending',
       amount_paid:    0,
+      cash_given:     Number(cashGiven.value) > 0 ? Number(cashGiven.value) : null,
       items: items.value.map(i => ({
         product_id:            i.product_id,
         quantity:              Number(i.quantity),
@@ -250,7 +254,7 @@ export function useDineInOrder(props, emit) {
   function openPayment() {
     error.value = ''
     paymentMethod.value = 'cash'
-    amountPaid.value = ''
+    amountPaid.value = Number(cashGiven.value) > 0 ? Number(cashGiven.value) : ''
     showPayment.value = true
     nextTick(() => amountRef.value?.focus())
   }
@@ -296,6 +300,7 @@ export function useDineInOrder(props, emit) {
       waiterId.value      = data.waiter_id || ''
       customerId.value    = data.customer_id || ''
       orderNotes.value    = data.notes || ''
+      cashGiven.value     = data.cash_given ? Number(data.cash_given) : ''
       discount.value      = Number(data.discount || 0)
       taxId.value         = props.taxes.find(t => Number(t.rate) === Number(data.tax_rate))?.id ?? ''
       items.value = (data.items || []).map(si => ({
@@ -342,10 +347,11 @@ export function useDineInOrder(props, emit) {
     items, saleId, invoiceNumber, loadingOrder, saving, sendingKot, error,
     guests, waiterId, waiters, isWaiterUser, customerId, tableLabel, seatsLeft, overCapacity,
     servicePct, taxId, discount, search, activeCategory,
-    showPayment, paymentMethod, amountPaid, cardReference, amountRef,
+    showPayment, paymentMethod, amountPaid, cardReference, amountRef, cashGiven,
     newItemCount,
     // derived
     categories, menu, subtotal, serviceCharge, taxAmount, discountAmount, total, changeDue, quickAmounts,
+    cashChange, cashShort,
     // helpers
     quickNotes: QUICK_NOTES, lkr, isOutOfStock, qtyOf, kotStatusOf, deposit, lineTotal, hasNote,
     canMake, itemWarning, warningCount,

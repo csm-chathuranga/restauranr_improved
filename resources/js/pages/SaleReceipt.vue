@@ -245,7 +245,21 @@
 
         <hr class="receipt-divider" />
 
-        <div>
+        <!-- Unpaid bill with cash handed over: show cash given and change -->
+        <div v-if="sale.status === 'draft' && Number(sale.cash_given) > 0">
+          <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+            <span>Cash Given</span><span>LKR {{ lkr(sale.cash_given) }}</span>
+          </div>
+          <div v-if="Number(sale.cash_given) >= Number(sale.total)"
+            style="display:flex; justify-content:space-between; font-weight:800;">
+            <span>Change</span><span>LKR {{ lkr(Number(sale.cash_given) - Number(sale.total)) }}</span>
+          </div>
+          <div v-else style="display:flex; justify-content:space-between; font-weight:800;">
+            <span>Balance Due</span><span>LKR {{ lkr(Number(sale.total) - Number(sale.cash_given)) }}</span>
+          </div>
+        </div>
+
+        <div v-else>
           <!-- Split / multi-payment breakdown -->
           <template v-if="sale.payments && sale.payments.length > 1">
             <div v-for="(payment, index) in sale.payments" :key="payment.id ?? index"
