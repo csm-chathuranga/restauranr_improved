@@ -105,7 +105,7 @@
         </div>
 
         <!-- Modal body -->
-        <div class="overflow-y-auto flex-1 px-6 py-5 space-y-4">
+        <div class="overflow-y-auto flex-1 px-6 py-5 space-y-4" @scroll.passive="activeIdx = null">
           <!-- Purchase info -->
           <div class="grid grid-cols-2 gap-4">
             <div>
@@ -148,12 +148,32 @@
               <div v-for="(line, idx) in form.items" :key="idx"
                 class="flex items-center gap-2 p-2 rounded-lg bg-gray-50 border border-gray-200">
                 <div class="flex-1">
-                  <select v-model="line.ingredient_id" class="form-input w-full text-sm" @change="onIngredientChange(line)">
-                    <option value="">— Select ingredient —</option>
-                    <option v-for="ing in ingredients" :key="ing.id" :value="ing.id">
-                      {{ ing.name }} ({{ ing.unit }})
-                    </option>
-                  </select>
+                  <input
+                    type="text"
+                    class="form-input w-full text-sm"
+                    autocomplete="off"
+                    placeholder="— Search ingredient —"
+                    :value="activeIdx === idx ? ingSearch : ingredientLabel(line)"
+                    @focus="e => openPicker(idx, e.target)"
+                    @input="ingSearch = $event.target.value"
+                    @blur="activeIdx = null"
+                    @keydown.enter.prevent="filteredIngredients[0] && pickIngredient(line, filteredIngredients[0])"
+                    @keydown.esc="$event.target.blur()"
+                  />
+                  <Teleport to="body">
+                    <ul v-if="activeIdx === idx"
+                      class="fixed z-[9999] bg-white border border-gray-200 rounded-lg shadow-xl max-h-56 overflow-y-auto text-sm"
+                      :style="dropStyle">
+                      <li v-for="ing in filteredIngredients" :key="ing.id"
+                        @mousedown.prevent="pickIngredient(line, ing)"
+                        class="px-3 py-2 hover:bg-amber-50 cursor-pointer flex justify-between gap-2"
+                        :class="{ 'bg-amber-50 font-semibold': ing.id === line.ingredient_id }">
+                        <span>{{ ing.name }}</span>
+                        <span class="text-xs text-gray-400">{{ ing.unit }}</span>
+                      </li>
+                      <li v-if="!filteredIngredients.length" class="px-3 py-2 text-gray-400 italic">No match</li>
+                    </ul>
+                  </Teleport>
                 </div>
                 <div class="w-28 flex items-center gap-1">
                   <input v-model.number="line.quantity" type="number" min="0.001" step="0.001"
@@ -276,6 +296,34 @@ async function openNew() {
 
 function addLine() {
   form.value.items.push({ ingredient_id: '', quantity: 1, unit_price: 0, total: 0 })
+}
+
+const activeIdx = ref(null)
+const ingSearch = ref('')
+const dropStyle = ref({})
+
+const filteredIngredients = computed(() => {
+  const q = ingSearch.value.trim().toLowerCase()
+  return q ? ingredients.value.filter(i => i.name.toLowerCase().includes(q)) : ingredients.value
+})
+
+function ingredientLabel(line) {
+  const ing = ingredients.value.find(i => i.id === line.ingredient_id)
+  return ing ? `${ing.name} (${ing.unit})` : ''
+}
+
+function openPicker(idx, el) {
+  const r = el.getBoundingClientRect()
+  dropStyle.value = { top: `${r.bottom + 4}px`, left: `${r.left}px`, width: `${r.width}px` }
+  ingSearch.value = ''
+  activeIdx.value = idx
+}
+
+function pickIngredient(line, ing) {
+  line.ingredient_id = ing.id
+  activeIdx.value = null
+  document.activeElement?.blur()
+  onIngredientChange(line)
 }
 
 function onIngredientChange(line) {

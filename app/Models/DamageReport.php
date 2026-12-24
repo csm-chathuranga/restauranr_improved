@@ -9,6 +9,7 @@ class DamageReport extends Model
     protected $fillable = [
         'branch_id',
         'reference_number',
+        'type',
         'product_id',
         'quantity',
         'reason',

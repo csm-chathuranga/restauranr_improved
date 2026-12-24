@@ -14,22 +14,25 @@
     <RecipesTab v-else-if="tab === 'recipes'" />
     <UsageTab v-else-if="tab === 'usage'" />
     <PurchasesTab v-else-if="tab === 'purchases'" />
+    <WastageTab v-else-if="tab === 'wastage'" />
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import { BeakerIcon, ChartBarIcon, ClipboardDocumentListIcon, ArchiveBoxIcon } from '@heroicons/vue/24/outline'
+import { BeakerIcon, ChartBarIcon, ClipboardDocumentListIcon, ArchiveBoxIcon, ExclamationTriangleIcon } from '@heroicons/vue/24/outline'
 import IngredientsTab from '@/components/kitchen/IngredientsTab.vue'
 import RecipesTab from '@/components/kitchen/RecipesTab.vue'
 import UsageTab from '@/components/kitchen/UsageTab.vue'
 import PurchasesTab from '@/components/kitchen/PurchasesTab.vue'
+import WastageTab from '@/components/kitchen/WastageTab.vue'
 
 const tabs = [
   { key: 'ingredients', label: 'Ingredients',  icon: BeakerIcon },
   { key: 'recipes',     label: 'Recipes',       icon: ClipboardDocumentListIcon },
   { key: 'usage',       label: 'Usage report',  icon: ChartBarIcon },
   { key: 'purchases',   label: 'Purchases',     icon: ArchiveBoxIcon },
+  { key: 'wastage',     label: 'Damage / Wastage', icon: ExclamationTriangleIcon },
 ]
 const tab = ref('ingredients')
 </script>

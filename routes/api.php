@@ -98,6 +98,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/recipes/{product}',                [\App\Http\Controllers\Api\RecipeController::class, 'update']);
     Route::get('/reports/ingredient-usage',         [\App\Http\Controllers\Api\IngredientReportController::class, 'usage']);
     Route::apiResource('ingredient-purchases', IngredientPurchaseController::class)->only(['index', 'store', 'show']);
+    Route::get('/ingredient-wastage',               [\App\Http\Controllers\Api\IngredientWastageController::class, 'index']);
+    Route::post('/ingredient-wastage',              [\App\Http\Controllers\Api\IngredientWastageController::class, 'store']);
     Route::apiResource('suppliers',  SupplierController::class);
     Route::apiResource('products',   ProductController::class);
     Route::apiResource('customers',  CustomerController::class);
